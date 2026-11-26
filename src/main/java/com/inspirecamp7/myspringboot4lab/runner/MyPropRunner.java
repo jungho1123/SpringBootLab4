@@ -46,7 +46,11 @@ public class MyPropRunner implements ApplicationRunner {
         log.debug("MyPropRunner username = {}", myPropProperties.getUsername());
         log.debug("MyPropRunner port = {}", myPropProperties.getPort());
         log.debug("mode:{}",myEnv.getMode());
+    // 2026-11-26T12:33:02.822+09:00  INFO 785962 --- [MySpringBoot4LabProject] [           main] c.i.m.runner.MyPropRunner                : MyPropRunner username = Springfw
+        //2026-11-26T12:33:02.822+09:00  INFO 785962 --- [MySpringBoot4LabProject] [           main] c.i.m.runner.MyPropRunner                : MyPropRunner port = 10
+        //2026-11-26T12:33:02.822+09:00  INFO 785962 --- [MySpringBoot4LabProject] [           main] c.i.m.runner.MyPropRunner                : mode:운영환경
 
+        
 
     }
 }
