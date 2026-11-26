@@ -1,22 +1,34 @@
 package com.inspirecamp7.myspringboot4lab.runner;
 
+import com.inspirecamp7.myspringboot4lab.properties.MyPropProperties;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
 @Component
+@Slf4j
 public class MyPropRunner implements ApplicationRunner {
 
-    @Value("${myprop.username}")
-    String username;
-    @Value("${myprop.port}")
-    int port;
+//    @Value("${myprop.username}")
+//    String username;
+//    @Value("${myprop.port}")
+//    int port;
+    @Autowired
+    MyPropProperties myPropProperties;
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        System.out.println(username);
-        System.out.println(port);
+//        System.out.println(username);
+//        System.out.println(port);
+
+        //2026-11-26T12:09:06.739+09:00  INFO 774060 --- [MySpringBoot4LabProject] [  restartedMain] c.i.m.runner.MyPropRunner                : MyPropRunner username = springboot
+        //2026-11-26T12:09:06.739+09:00  INFO 774060 --- [MySpringBoot4LabProject] [  restartedMain] c.i.m.runner.MyPropRunner                : MyPropRunner port = 36
+        log.info("MyPropRunner username = {}", myPropProperties.getUsername());
+        log.info("MyPropRunner port = {}", myPropProperties.getPort());
+
 
     }
 }
