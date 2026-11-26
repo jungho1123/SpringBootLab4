@@ -9,6 +9,6 @@ import org.springframework.context.annotation.Profile;
 public class TestConfig {
     @Bean
     public MyEnvironment myEnvironment() {
-        return MyEnvironment.builder().mode("test").build();
+        return MyEnvironment.builder().mode("개발환경").build();
     }
 }

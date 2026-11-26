@@ -3,8 +3,8 @@ package com.inspirecamp7.myspringboot4lab.runner;
 import com.inspirecamp7.myspringboot4lab.config.MyEnvironment;
 import com.inspirecamp7.myspringboot4lab.properties.MyPropProperties;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
+//import org.springframework.beans.factory.annotation.Autowired;
+//import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
@@ -17,10 +17,17 @@ public class MyPropRunner implements ApplicationRunner {
 //    String username;
 //    @Value("${myprop.port}")
 //    int port;
-    @Autowired
-    MyPropProperties myPropProperties;
-    @Autowired
-    MyEnvironment myEnv;
+
+    private final MyPropProperties myPropProperties;
+    private final MyEnvironment myEnv;
+
+    public MyPropRunner(MyPropProperties myPropProperties, MyEnvironment myEnv) {
+        this.myPropProperties = myPropProperties;
+        this.myEnv = myEnv;
+    }
+
+
+
     @Override
     public void run(ApplicationArguments args) throws Exception {
 //        System.out.println(username);
@@ -50,7 +57,7 @@ public class MyPropRunner implements ApplicationRunner {
         //2026-11-26T12:33:02.822+09:00  INFO 785962 --- [MySpringBoot4LabProject] [           main] c.i.m.runner.MyPropRunner                : MyPropRunner port = 10
         //2026-11-26T12:33:02.822+09:00  INFO 785962 --- [MySpringBoot4LabProject] [           main] c.i.m.runner.MyPropRunner                : mode:운영환경
 
-        
+
 
     }
 }

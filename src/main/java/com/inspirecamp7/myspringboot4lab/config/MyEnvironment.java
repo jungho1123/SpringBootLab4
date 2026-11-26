@@ -6,9 +6,8 @@ import lombok.Setter;
 import lombok.ToString;
 
 @Getter
-@Setter
 @ToString
 @Builder
 public class MyEnvironment {
-    String mode;
+    private final String mode;
 }
