@@ -1,5 +1,6 @@
 package com.inspirecamp7.myspringboot4lab.runner;
 
+import com.inspirecamp7.myspringboot4lab.config.MyEnvironment;
 import com.inspirecamp7.myspringboot4lab.properties.MyPropProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +19,8 @@ public class MyPropRunner implements ApplicationRunner {
 //    int port;
     @Autowired
     MyPropProperties myPropProperties;
-
+    @Autowired
+    MyEnvironment myEnv;
     @Override
     public void run(ApplicationArguments args) throws Exception {
 //        System.out.println(username);
@@ -28,6 +30,11 @@ public class MyPropRunner implements ApplicationRunner {
         //2026-11-26T12:09:06.739+09:00  INFO 774060 --- [MySpringBoot4LabProject] [  restartedMain] c.i.m.runner.MyPropRunner                : MyPropRunner port = 36
         log.info("MyPropRunner username = {}", myPropProperties.getUsername());
         log.info("MyPropRunner port = {}", myPropProperties.getPort());
+        log.info("mode:{}",myEnv.getMode());
+
+        log.debug("MyPropRunner username = {}", myPropProperties.getUsername());
+        log.debug("MyPropRunner port = {}", myPropProperties.getPort());
+        log.debug("mode:{}",myEnv.getMode());
 
 
     }
