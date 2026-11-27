@@ -53,7 +53,7 @@ class BookRepositoryTest {
         String targetAuthor = "홍길동";
         List<Book> books = bookRepository.findBooksByAuthor(targetAuthor);
         assertFalse(books.isEmpty());
-        assertTrue(books.stream().anyMatch(book -> book.getAuthor().equals(targetAuthor)));
+        assertTrue(books.stream().allMatch(book -> book.getAuthor().equals(targetAuthor)));
 
     }
 
