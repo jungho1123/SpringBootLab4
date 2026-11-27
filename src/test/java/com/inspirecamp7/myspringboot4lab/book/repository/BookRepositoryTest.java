@@ -8,11 +8,13 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.context.annotation.Profile;
 
 import java.time.LocalDate;
+import java.util.Optional;
 
-import static org.hibernate.validator.internal.util.Contracts.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
+
 
 @DataJpaTest
-@Profile(value = "test")
+@Profile(value = "dev")
 public class BookRepositoryTest {
     private final BookRepository bookRepository;
     private Book book;
@@ -28,7 +30,7 @@ public class BookRepositoryTest {
                 .author("박정호")
                 .isbn("9788956746425")
                 .price(300000)
-                .publishDate(LocalDate.of(20001, 11, 23))
+                .publishDate(LocalDate.of(2001, 11, 23))
                 .build();
     }
     @Test
@@ -37,7 +39,12 @@ public class BookRepositoryTest {
         assertNotNull(saveBook.getId());
     }
     @Test
-    public void testFindBookByIsbn(){}
+    public void testFindBookByIsbn(){
+        Book saveBook = bookRepository.save(book);
+        Optional<Book> findBook= bookRepository.findBookByIsbn(saveBook.getIsbn());
+        findBook.ifPresent(System.out::println);
+
+    }
     @Test
     public void testFindBookByAuthor(){}
     @Test
