@@ -5,15 +5,17 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Profile;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 
-@DataJpaTest
+@SpringBootTest
 @Profile(value = "dev")
 public class BookRepositoryTest {
     private final BookRepository bookRepository;
@@ -42,13 +44,23 @@ public class BookRepositoryTest {
     public void testFindBookByIsbn(){
         Book saveBook = bookRepository.save(book);
         Optional<Book> findBook= bookRepository.findBookByIsbn(saveBook.getIsbn());
-        findBook.ifPresent(System.out::println);
+        assertEquals(saveBook,findBook.get());
 
     }
     @Test
-    public void testFindBookByAuthor(){}
+    public void testFindBookByAuthor(){
+        Book saveBook = bookRepository.save(book);
+        String targetAuthor = saveBook.getAuthor();
+        List<Book> finedBooks=bookRepository.findBooksByAuthor(targetAuthor);
+        finedBooks.forEach(System.out::println);
+        assertEquals(targetAuthor,finedBooks.get(0).getAuthor());
+    }
     @Test
-    public void testUpdateBook(){}
+    public void testUpdateBook(){
+        Book saveBook = bookRepository.save(book);
+        Optional<Book> updateTargetBook = bookRepository.findBookByIsbn(saveBook.getIsbn());
+        Optional<Book> updatedBook=bookRepository.updateBook(updateTargetBook.get());
+    }
     @Test
     public void testDeleteBook(){}
 }
