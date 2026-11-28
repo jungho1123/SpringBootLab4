@@ -1,5 +1,5 @@
 package com.inspirecamp7.myspringboot4lab.book.repository;
-
+import jakarta.persistence.EntityManager;
 import com.inspirecamp7.myspringboot4lab.book.entity.Book;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.DisplayName;
@@ -24,10 +24,11 @@ import static org.junit.jupiter.api.Assertions.*;
 @Transactional
 class BookRepositoryTest {
     private final BookRepository bookRepository;
-
+    private final EntityManager entityManager;
     @Autowired
-    public BookRepositoryTest(BookRepository bookRepository) {
+    public BookRepositoryTest(BookRepository bookRepository, EntityManager entityManager) {
         this.bookRepository = bookRepository;
+        this.entityManager = entityManager;
     }
 
     @Test
@@ -162,9 +163,9 @@ class BookRepositoryTest {
     }
 
     @Test
-    @DisplayName("업데이트 성공 테스트")
+    @DisplayName("도서 제목을 수정하면 DB에 변경 사항이 반영된다")
     void updateBook() {
-        //given
+        // given
         Book book = Book.builder()
                 .title("수정 전 제목")
                 .author("김철수")
@@ -172,19 +173,25 @@ class BookRepositoryTest {
                 .price(30000)
                 .publishDate(LocalDate.of(2025, 11, 23))
                 .build();
-        Book savedBook = bookRepository.save(book);
+
+        Book savedBook = bookRepository.saveAndFlush(book);
+
         Long id = savedBook.getId();
-        //when
-        savedBook.setTitle("수정 후 제목");
-        //then
+        String expectedTitle = "수정 후 제목";
+
+        // when
+        savedBook.setTitle(expectedTitle);
+
+        entityManager.flush();
+        entityManager.clear();
+
+        // then
         Optional<Book> updatedBook = bookRepository.findById(id);
-        assertThat(updatedBook).isPresent();
+
         assertThat(updatedBook)
-                .get().extracting(Book::getTitle).isEqualTo(savedBook.getTitle());
-
-
-
-
+                .get()
+                .extracting(Book::getTitle)
+                .isEqualTo(expectedTitle);
     }
 
     @Test
