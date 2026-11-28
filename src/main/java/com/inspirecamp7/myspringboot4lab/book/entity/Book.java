@@ -3,10 +3,7 @@ package com.inspirecamp7.myspringboot4lab.book.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jdk.jfr.Enabled;
-import lombok.AccessLevel;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.jspecify.annotations.NonNull;
 import org.springframework.context.annotation.Profile;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -15,6 +12,7 @@ import java.time.LocalDate;
 @Table(name = "books")
 @Entity
 @Getter
+@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Book {
     @Id
@@ -45,13 +43,6 @@ public class Book {
         this.publishDate = publishDate;
     }
 
-    public void update(@NonNull Book book) {
-        this.title = book.getTitle();
-        this.author = book.getAuthor();
-        this.isbn = book.getIsbn();
-        this.price = book.getPrice();
-        this.publishDate = book.getPublishDate();
-    }
 
 
 }
