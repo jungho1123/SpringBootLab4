@@ -1,12 +1,12 @@
 package com.inspirecamp7.myspringboot4lab.book.repository;
 import jakarta.persistence.EntityManager;
 import com.inspirecamp7.myspringboot4lab.book.entity.Book;
-import jakarta.persistence.EntityNotFoundException;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-import org.springframework.boot.test.context.SpringBootTest;
+
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+
 
 @DataJpaTest
 @ActiveProfiles("dev")
@@ -43,14 +43,17 @@ class BookRepositoryTest {
                 .publishDate(LocalDate.of(2001, 11, 23)).build();
         //when
         Book savedBook = bookRepository.save(book);
+        Long id = savedBook.getId();
+        entityManager.flush();
+        entityManager.clear();
         //then
-        assertNotNull(savedBook);
-        assertThat(savedBook.getId()).isNotNull();
-        assertThat(savedBook.getTitle()).isEqualTo(book.getTitle());
-        assertThat(savedBook.getAuthor()).isEqualTo(book.getAuthor());
-        assertThat(savedBook.getIsbn()).isEqualTo(book.getIsbn());
-        assertThat(savedBook.getPrice()).isEqualTo(book.getPrice());
-        assertThat(savedBook.getPublishDate()).isEqualTo(book.getPublishDate());
+        Book foundBook= bookRepository.findById(id).orElseThrow();
+        assertThat(foundBook.getId())
+                .isNotNull();
+        assertThat(foundBook)
+                .usingRecursiveComparison()
+                .isEqualTo(savedBook);
+
     }
 
     @Test
@@ -195,7 +198,9 @@ class BookRepositoryTest {
     }
 
     @Test
+    @DisplayName("존재 하는 ISBN으로 존재 하는 책을 삭제하는 요청을 하면 삭제 한다.")
     void deleteBook() {
+        //given
         Book book = Book.builder()
                 .title("삭제 할 책")
                 .author("삭제할 책 저자")
@@ -203,10 +208,12 @@ class BookRepositoryTest {
                 .price(123)
                 .publishDate(LocalDate.of(2025, 11, 23)).build();
         Book savedBook = bookRepository.save(book);
-        Long id = savedBook.getId();
+        Long id = savedBook.getId(); // Book Controller의 deleteBook은  Long id를 받는다.
+        //when
         bookRepository.deleteById(id);
+        //then
+        Optional<Book> deletedBook = bookRepository.findById(id);
+        assertThat(deletedBook).isEmpty();
 
-
-        assertFalse(bookRepository.existsById(id));
     }
 }
