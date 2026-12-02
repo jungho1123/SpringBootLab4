@@ -1,219 +1,216 @@
 package com.inspirecamp7.myspringboot4lab.book.repository;
-import jakarta.persistence.EntityManager;
-import com.inspirecamp7.myspringboot4lab.book.entity.Book;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.transaction.annotation.Transactional;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.*;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
 
+import com.inspirecamp7.myspringboot4lab.book.entity.Book;
+
+import jakarta.persistence.EntityManager;
 
 @DataJpaTest
 @ActiveProfiles("dev")
 @Transactional
 class BookRepositoryTest {
-    private final BookRepository bookRepository;
-    private final EntityManager entityManager;
-    @Autowired
-    public BookRepositoryTest(BookRepository bookRepository, EntityManager entityManager) {
-        this.bookRepository = bookRepository;
-        this.entityManager = entityManager;
-    }
+	private final BookRepository bookRepository;
+	private final EntityManager entityManager;
 
-    @Test
-    @DisplayName("책을 생성한다.")
-    void createBook() {
-        //given
-        Book book = Book.builder()
-                .title("도서추가")
-                .author("박정호")
-                .isbn("1123")
-                .price(30000)
-                .publishDate(LocalDate.of(2001, 11, 23)).build();
-        //when
-        Book savedBook = bookRepository.save(book);
-        Long id = savedBook.getId();
-        entityManager.flush();
-        entityManager.clear();
-        //then
-        Book foundBook= bookRepository.findById(id).orElseThrow();
-        assertThat(foundBook.getId())
-                .isNotNull();
-        assertThat(foundBook)
-                .usingRecursiveComparison()
-                .isEqualTo(savedBook);
+	@Autowired
+	public BookRepositoryTest(BookRepository bookRepository, EntityManager entityManager) {
+		this.bookRepository = bookRepository;
+		this.entityManager = entityManager;
+	}
 
-    }
+	@Test
+	@DisplayName("책을 생성한다.")
+	void createBook() {
+		//given
+		Book book = Book.builder()
+			.title("도서추가")
+			.author("박정호")
+			.isbn("1123")
+			.price(30000)
+			.publishDate(LocalDate.of(2001, 11, 23)).build();
+		//when
+		Book savedBook = bookRepository.save(book);
+		Long id = savedBook.getId();
+		entityManager.flush();
+		entityManager.clear();
+		//then
+		Book foundBook = bookRepository.findById(id).orElseThrow();
+		assertThat(foundBook.getId())
+			.isNotNull();
+		assertThat(foundBook)
+			.usingRecursiveComparison()
+			.isEqualTo(savedBook);
 
-    @Test
-    @DisplayName("존재하는 ISBN으로 조회하면 해당 도서를 반환한다..")
-    void findBookByIsbn() {
-        //given
-        Book book = Book.builder()
-                .title("ISBN책 테스트")
-                .author("ISBN책 테스트 저자")
-                .isbn("1123")
-                .price(30000)
-                .publishDate(LocalDate.of(2001, 11, 23)).build();
-        Book savedBook = bookRepository.save(book);
-        String existIsbn= savedBook.getIsbn();
-        //when
-        Optional<Book> foundBook = bookRepository.findBookByIsbn(existIsbn);
+	}
 
-        //then
-        assertThat(foundBook)
-                .isPresent()
-                .get()
-                .extracting(Book::getId)
-                .isEqualTo(savedBook.getId());
-    }
-    @Test
-    @DisplayName("존재하지 않는 ISBN으로 조회하면 빈 Optional을 반환한다.")
-    void findBookByNonExistIsbn() {
-        //given
-        Book book = Book.builder()
-                .title("ISBN책 테스트")
-                .author("ISBN책 테스트 저자")
-                .isbn("1123")
-                .price(30000)
-                .publishDate(LocalDate.of(2001, 11, 23)).build();
-        Book savedBook = bookRepository.save(book);
-        String nonExistIsbn = UUID.randomUUID().toString();
-        //when
-        Optional<Book> foundBook = bookRepository.findBookByIsbn(nonExistIsbn);
+	@Test
+	@DisplayName("존재하는 ISBN으로 조회하면 해당 도서를 반환한다..")
+	void findBookByIsbn() {
+		//given
+		Book book = Book.builder()
+			.title("ISBN책 테스트")
+			.author("ISBN책 테스트 저자")
+			.isbn("1123")
+			.price(30000)
+			.publishDate(LocalDate.of(2001, 11, 23)).build();
+		Book savedBook = bookRepository.save(book);
+		String existIsbn = savedBook.getIsbn();
+		//when
+		Optional<Book> foundBook = bookRepository.findBookByIsbn(existIsbn);
 
-        //then
-        assertThat(foundBook).isEmpty();
-    }
+		//then
+		assertThat(foundBook)
+			.isPresent()
+			.get()
+			.extracting(Book::getId)
+			.isEqualTo(savedBook.getId());
+	}
 
+	@Test
+	@DisplayName("존재하지 않는 ISBN으로 조회하면 빈 Optional을 반환한다.")
+	void findBookByNonExistIsbn() {
+		//given
+		Book book = Book.builder()
+			.title("ISBN책 테스트")
+			.author("ISBN책 테스트 저자")
+			.isbn("1123")
+			.price(30000)
+			.publishDate(LocalDate.of(2001, 11, 23)).build();
+		Book savedBook = bookRepository.save(book);
+		String nonExistIsbn = UUID.randomUUID().toString();
+		//when
+		Optional<Book> foundBook = bookRepository.findBookByIsbn(nonExistIsbn);
 
-    @Test
-    @DisplayName("존재하는 저자 이름으로 조회하면 해당 저자의 책 List를 반환한다.")
-    void findBooksByAuthor() {
-        //given
-        Book book1 = Book.builder()
-                .title("ISBN책 테스트")
-                .author("박정호")
-                .isbn("1123")
-                .price(30000)
-                .publishDate(LocalDate.of(2001, 11, 23)).build();
+		//then
+		assertThat(foundBook).isEmpty();
+	}
 
-        Book book2 = Book.builder()
-                .title("ISBN책 테스트")
-                .author("박정호")
-                .isbn("1124")
-                .price(30000)
-                .publishDate(LocalDate.of(2001, 11, 23)).build();
+	@Test
+	@DisplayName("존재하는 저자 이름으로 조회하면 해당 저자의 책 List를 반환한다.")
+	void findBooksByAuthor() {
+		//given
+		Book book1 = Book.builder()
+			.title("ISBN책 테스트")
+			.author("박정호")
+			.isbn("1123")
+			.price(30000)
+			.publishDate(LocalDate.of(2001, 11, 23)).build();
 
-        Book savedbook1 = bookRepository.save(book1);
-        Book savedbook2 = bookRepository.save(book2);
+		Book book2 = Book.builder()
+			.title("ISBN책 테스트")
+			.author("박정호")
+			.isbn("1124")
+			.price(30000)
+			.publishDate(LocalDate.of(2001, 11, 23)).build();
 
-        assertThat(savedbook1.getAuthor()).isEqualTo(savedbook2.getAuthor());
+		Book savedbook1 = bookRepository.save(book1);
+		Book savedbook2 = bookRepository.save(book2);
 
-        String existAuthor = savedbook1.getAuthor();
-        //when
-        List<Book> booksByExistAuthor = bookRepository.findBooksByAuthor(existAuthor);
-        //then
-        assertThat(booksByExistAuthor)
-                .isNotEmpty()
-                .allMatch(book -> book.getAuthor().equals(existAuthor));
+		assertThat(savedbook1.getAuthor()).isEqualTo(savedbook2.getAuthor());
 
+		String existAuthor = savedbook1.getAuthor();
+		//when
+		List<Book> booksByExistAuthor = bookRepository.findBooksByAuthor(existAuthor);
+		//then
+		assertThat(booksByExistAuthor)
+			.isNotEmpty()
+			.allMatch(book -> book.getAuthor().equals(existAuthor));
 
+	}
 
+	@Test
+	@DisplayName("존재하지 않은 저자 이름으로 조회하면 빈 List 를 반환한다.")
+	void findBooksByNonExistAuthor() {
+		//given
+		Book book1 = Book.builder()
+			.title("ISBN책 테스트")
+			.author("박정호")
+			.isbn("1123")
+			.price(30000)
+			.publishDate(LocalDate.of(2001, 11, 23)).build();
 
-    }
+		Book book2 = Book.builder()
+			.title("ISBN책 테스트")
+			.author("박정호")
+			.isbn("1124")
+			.price(30000)
+			.publishDate(LocalDate.of(2001, 11, 23)).build();
 
-    @Test
-    @DisplayName("존재하지 않은 저자 이름으로 조회하면 빈 List 를 반환한다.")
-    void findBooksByNonExistAuthor() {
-        //given
-        Book book1 = Book.builder()
-                .title("ISBN책 테스트")
-                .author("박정호")
-                .isbn("1123")
-                .price(30000)
-                .publishDate(LocalDate.of(2001, 11, 23)).build();
+		Book savedbook1 = bookRepository.save(book1);
+		Book savedbook2 = bookRepository.save(book2);
 
-        Book book2 = Book.builder()
-                .title("ISBN책 테스트")
-                .author("박정호")
-                .isbn("1124")
-                .price(30000)
-                .publishDate(LocalDate.of(2001, 11, 23)).build();
+		assertThat(savedbook1.getAuthor()).isEqualTo(savedbook2.getAuthor());
 
-        Book savedbook1 = bookRepository.save(book1);
-        Book savedbook2 = bookRepository.save(book2);
+		String nonExistAuthor = UUID.randomUUID().toString();
+		//when
+		List<Book> booksByNonExistAuthor = bookRepository.findBooksByAuthor(nonExistAuthor);
+		//then
+		assertThat(booksByNonExistAuthor)
+			.isEmpty();
+	}
 
-        assertThat(savedbook1.getAuthor()).isEqualTo(savedbook2.getAuthor());
+	@Test
+	@DisplayName("도서 제목을 수정하면 DB에 변경 사항이 반영된다")
+	void updateBook() {
+		// given
+		Book book = Book.builder()
+			.title("수정 전 제목")
+			.author("김철수")
+			.isbn("1123")
+			.price(30000)
+			.publishDate(LocalDate.of(2025, 11, 23))
+			.build();
 
-        String nonExistAuthor = UUID.randomUUID().toString();
-        //when
-        List<Book> booksByNonExistAuthor = bookRepository.findBooksByAuthor(nonExistAuthor);
-        //then
-        assertThat(booksByNonExistAuthor)
-                .isEmpty();
-    }
+		Book savedBook = bookRepository.saveAndFlush(book);
 
-    @Test
-    @DisplayName("도서 제목을 수정하면 DB에 변경 사항이 반영된다")
-    void updateBook() {
-        // given
-        Book book = Book.builder()
-                .title("수정 전 제목")
-                .author("김철수")
-                .isbn("1123")
-                .price(30000)
-                .publishDate(LocalDate.of(2025, 11, 23))
-                .build();
+		Long id = savedBook.getId();
+		String expectedTitle = "수정 후 제목";
 
-        Book savedBook = bookRepository.saveAndFlush(book);
+		// when
+		savedBook.setTitle(expectedTitle);
 
-        Long id = savedBook.getId();
-        String expectedTitle = "수정 후 제목";
+		entityManager.flush();
+		entityManager.clear();
 
-        // when
-        savedBook.setTitle(expectedTitle);
+		// then
+		Optional<Book> updatedBook = bookRepository.findById(id);
 
-        entityManager.flush();
-        entityManager.clear();
+		assertThat(updatedBook)
+			.get()
+			.extracting(Book::getTitle)
+			.isEqualTo(expectedTitle);
+	}
 
-        // then
-        Optional<Book> updatedBook = bookRepository.findById(id);
+	@Test
+	@DisplayName("존재 하는 ISBN으로 존재 하는 책을 삭제하는 요청을 하면 삭제 한다.")
+	void deleteBook() {
+		//given
+		Book book = Book.builder()
+			.title("삭제 할 책")
+			.author("삭제할 책 저자")
+			.isbn("1234")
+			.price(123)
+			.publishDate(LocalDate.of(2025, 11, 23)).build();
+		Book savedBook = bookRepository.save(book);
+		Long id = savedBook.getId(); // Book Controller의 deleteBook은  Long id를 받는다.
+		//when
+		bookRepository.deleteById(id);
+		//then
+		Optional<Book> deletedBook = bookRepository.findById(id);
+		assertThat(deletedBook).isEmpty();
 
-        assertThat(updatedBook)
-                .get()
-                .extracting(Book::getTitle)
-                .isEqualTo(expectedTitle);
-    }
-
-    @Test
-    @DisplayName("존재 하는 ISBN으로 존재 하는 책을 삭제하는 요청을 하면 삭제 한다.")
-    void deleteBook() {
-        //given
-        Book book = Book.builder()
-                .title("삭제 할 책")
-                .author("삭제할 책 저자")
-                .isbn("1234")
-                .price(123)
-                .publishDate(LocalDate.of(2025, 11, 23)).build();
-        Book savedBook = bookRepository.save(book);
-        Long id = savedBook.getId(); // Book Controller의 deleteBook은  Long id를 받는다.
-        //when
-        bookRepository.deleteById(id);
-        //then
-        Optional<Book> deletedBook = bookRepository.findById(id);
-        assertThat(deletedBook).isEmpty();
-
-    }
+	}
 }

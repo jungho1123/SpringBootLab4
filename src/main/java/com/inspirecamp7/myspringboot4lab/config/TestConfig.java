@@ -7,8 +7,8 @@ import org.springframework.context.annotation.Profile;
 @Configuration
 @Profile("dev")
 public class TestConfig {
-    @Bean
-    public MyEnvironment myEnvironment() {
-        return MyEnvironment.builder().mode("개발환경").build();
-    }
+	@Bean
+	public MyEnvironment myEnvironment() {
+		return MyEnvironment.builder().mode("개발환경").build();
+	}
 }
