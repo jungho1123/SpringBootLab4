@@ -40,8 +40,8 @@ public class BookService {
 			.price(bookCreateRequest.price())
 			.publishDate(bookCreateRequest.publishDate())
 			.build();
-		Book saved = bookRepository.save(book);
-		return BookResponse.fromEntity(saved);
+		Book savedBook = bookRepository.save(book);
+		return BookResponse.fromEntity(savedBook);
 	}
 
 	public List<BookResponse> findAllBooks() {
