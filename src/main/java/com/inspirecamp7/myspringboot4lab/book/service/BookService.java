@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.inspirecamp7.myspringboot4lab.book.dto.request.BookCreateRequest;
+import com.inspirecamp7.myspringboot4lab.book.dto.request.BookUpdateRequest;
 import com.inspirecamp7.myspringboot4lab.book.dto.response.BookResponse;
 import com.inspirecamp7.myspringboot4lab.book.entity.Book;
 import com.inspirecamp7.myspringboot4lab.book.global.exception.code.ErrorCode;
@@ -27,6 +28,7 @@ public class BookService {
 
 	private final BookRepository bookRepository;
 
+	@Transactional
 	public BookResponse createBook(BookCreateRequest bookCreateRequest) {
 		if (bookRepository.existsByIsbn(bookCreateRequest.isbn())) {
 			throw new BusinessException(ErrorCode.ERROR_ALREADY_EXISTS_ISBN);
@@ -36,14 +38,57 @@ public class BookService {
 			.author(bookCreateRequest.author())
 			.isbn(bookCreateRequest.isbn())
 			.price(bookCreateRequest.price())
-			.publishDate()
+			.publishDate(bookCreateRequest.publishDate())
 			.build();
+		Book saved = bookRepository.save(book);
+		return BookResponse.fromEntity(saved);
 	}
 
-	public List<BookResponse> findAll() {
+	public List<BookResponse> findAllBooks() {
 		return bookRepository.findAll()
 			.stream()
 			.map(BookResponse::fromEntity)
 			.toList();
 	}
+
+	public BookResponse getBookById(Long id) {
+		// Optional<Book> book = bookRepository.findById(id);
+		// return book.map(BookResponse::fromEntity)
+		// 	.orElseThrow(() -> new BusinessException(ErrorCode.BOOK_NOT_FOUND_BY_ID));
+		return bookRepository.findById(id)
+			.map(BookResponse::fromEntity)
+			.orElseThrow(() -> new BusinessException(ErrorCode.BOOK_NOT_FOUND_BY_ID));
+	}
+
+	public BookResponse getBookByIsbn(String isbn) {
+		// Book book = bookRepository.findBookByIsbn(isbn)
+		// 	.orElseThrow(() -> new BusinessException(ErrorCode.BOOK_NOT_FOUND_BY_ISBN));
+		// return BookResponse.fromEntity(book);
+		return bookRepository.findBookByIsbn(isbn)
+			.map(BookResponse::fromEntity)
+			.orElseThrow(() -> new BusinessException(ErrorCode.BOOK_NOT_FOUND_BY_ISBN));
+	}
+
+	public List<BookResponse> getBooksByAuthor(String author) {
+		return bookRepository.findBooksByAuthor(author)
+			.stream()
+			.map(BookResponse::fromEntity)
+			.toList();
+	}
+
+	@Transactional
+	public BookResponse updateBook(Long id, BookUpdateRequest request) {
+		Book book = bookRepository.findById(id)
+			.orElseThrow(() -> new BusinessException(ErrorCode.BOOK_NOT_FOUND_BY_ID));
+		// 바꿀수 있는게 그 뭐냐 Update(수정) - 저자(author) 와 가격(price) , 제목(title), 출판일자(publishDate) 수정합니다.
+		book.update(request.title(), request.author(), request.price(), request.publishDate());
+		return BookResponse.fromEntity(book);
+
+	}
+
+	@Transactional
+	public void deleteBook(Long id) {
+		bookRepository.deleteById(id);
+	}
+
 }

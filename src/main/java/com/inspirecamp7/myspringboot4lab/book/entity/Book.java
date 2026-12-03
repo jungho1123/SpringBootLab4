@@ -1,8 +1,7 @@
 package com.inspirecamp7.myspringboot4lab.book.entity;
 
 import java.time.LocalDate;
-
-import com.fasterxml.jackson.annotation.JsonFormat;
+import java.util.Objects;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -16,12 +15,10 @@ import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Table(name = "books")
 @Entity
 @Getter
-@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Book {
 	@Id
@@ -40,7 +37,6 @@ public class Book {
 
 	@Column(nullable = false)
 	@PastOrPresent
-	@JsonFormat(pattern = "yyyy-MM-dd")
 	private LocalDate publishDate;
 
 	@SuppressWarnings("checkstyle:RegexpMultiline")
@@ -51,6 +47,20 @@ public class Book {
 		this.isbn = isbn;
 		this.price = price;
 		this.publishDate = publishDate;
+	}
+
+	public void update(
+		String title,
+		String author,
+		Integer price,
+		LocalDate publishDate
+	) {
+		this.title = Objects.requireNonNullElse(title, this.title);
+		this.author = Objects.requireNonNullElse(author, this.author);
+		this.price = Objects.requireNonNullElse(price, this.price);
+		this.publishDate = Objects.requireNonNullElse(
+			publishDate, this.publishDate
+		);
 	}
 
 }

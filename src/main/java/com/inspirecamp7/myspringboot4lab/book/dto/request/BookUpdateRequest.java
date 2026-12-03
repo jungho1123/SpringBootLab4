@@ -9,21 +9,24 @@ import jakarta.validation.constraints.Size;
 
 public record BookUpdateRequest(
 
-	@Size(min = 1, max = 100)
+	@Size(max = 100, message = "제목은 100자 이하여야 합니다.")
 	@Pattern(
-		regexp = "(?s).*\\s.*",
-		message = "제목은 공백으로만 구성 할 수 없습니다."
+		regexp = "(?s).*\\P{javaWhitespace}.*",
+		message = "제목은 공백으로만 구성할 수 없습니다."
 	)
 	String title,
-	@Size(min = 1, max = 50)
+
+	@Size(max = 50, message = "저자는 50자 이하여야 합니다.")
 	@Pattern(
-		regexp = "(?s).*\\s.*",
-		message = "저자는 공백으로만 구성 할 수 없습니다."
+		regexp = "(?s).*\\P{javaWhitespace}.*",
+		message = "저자는 공백으로만 구성할 수 없습니다."
 	)
 	String author,
-	@PositiveOrZero(message = "가격은 0이거나 양수 여야합니다")
+
+	@PositiveOrZero(message = "가격은 0 이상이어야 합니다.")
 	Integer price,
-	@PastOrPresent
+
+	@PastOrPresent(message = "발행일은 미래 날짜일 수 없습니다.")
 	LocalDate publishDate
 
 ) {
