@@ -10,5 +10,7 @@ import com.inspirecamp7.myspringboot4lab.book.entity.Book;
 public interface BookRepository extends JpaRepository<Book, Long> {
 	Optional<Book> findBookByIsbn(String isbn);
 
+	boolean existsByIsbn(String isbn);
+
 	List<Book> findBooksByAuthor(String author);
 }

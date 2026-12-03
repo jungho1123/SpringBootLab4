@@ -2,13 +2,16 @@ package com.inspirecamp7.myspringboot4lab.book.entity;
 
 import java.time.LocalDate;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.PastOrPresent;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -32,10 +35,12 @@ public class Book {
 	private String isbn;
 
 	@Column(nullable = false)
-	@Min(0)
+	@PositiveOrZero
 	private Integer price;
 
 	@Column(nullable = false)
+	@PastOrPresent
+	@JsonFormat(pattern = "yyyy-MM-dd")
 	private LocalDate publishDate;
 
 	@SuppressWarnings("checkstyle:RegexpMultiline")
