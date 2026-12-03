@@ -88,6 +88,9 @@ public class BookService {
 
 	@Transactional
 	public void deleteBook(Long id) {
+		Book book = bookRepository.findById(id).orElseThrow(
+			() -> new BusinessException(ErrorCode.BOOK_NOT_FOUND_BY_ID)
+		);
 		bookRepository.deleteById(id);
 	}
 

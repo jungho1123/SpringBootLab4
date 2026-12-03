@@ -180,8 +180,7 @@ class BookRepositoryTest {
 		String expectedTitle = "수정 후 제목";
 
 		// when
-		savedBook.setTitle(expectedTitle);
-
+		savedBook.update(expectedTitle, null, null, null);
 		entityManager.flush();
 		entityManager.clear();
 

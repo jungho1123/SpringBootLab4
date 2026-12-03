@@ -79,7 +79,6 @@ public class BookController {
 		@PathVariable Long id
 	) {
 		service.deleteBook(id);
-
 		return ResponseEntity.ok(
 			ApiResponse.success("도서 삭제 성공", null)
 		);
