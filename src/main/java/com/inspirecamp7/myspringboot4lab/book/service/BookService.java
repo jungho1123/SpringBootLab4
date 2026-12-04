@@ -64,7 +64,7 @@ public class BookService {
 		// Book book = bookRepository.findBookByIsbn(isbn)
 		// 	.orElseThrow(() -> new BusinessException(ErrorCode.BOOK_NOT_FOUND_BY_ISBN));
 		// return BookResponse.fromEntity(book);
-		return bookRepository.findBookByIsbn(isbn)
+		return bookRepository.findByIsbnWithBookDetail(isbn)
 			.map(BookResponse::fromEntity)
 			.orElseThrow(() -> new BusinessException(ErrorCode.BOOK_NOT_FOUND_BY_ISBN));
 	}

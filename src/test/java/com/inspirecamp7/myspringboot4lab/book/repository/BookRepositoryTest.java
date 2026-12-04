@@ -58,7 +58,7 @@ class BookRepositoryTest {
 
 	@Test
 	@DisplayName("존재하는 ISBN으로 조회하면 해당 도서를 반환한다..")
-	void findBookByIsbn() {
+	void findByIsbnWithBookDetail() {
 		//given
 		Book book = Book.builder()
 			.title("ISBN책 테스트")
@@ -69,7 +69,7 @@ class BookRepositoryTest {
 		Book savedBook = bookRepository.save(book);
 		String existIsbn = savedBook.getIsbn();
 		//when
-		Optional<Book> foundBook = bookRepository.findBookByIsbn(existIsbn);
+		Optional<Book> foundBook = bookRepository.findByIsbnWithBookDetail(existIsbn);
 
 		//then
 		assertThat(foundBook)
@@ -92,7 +92,7 @@ class BookRepositoryTest {
 		Book savedBook = bookRepository.save(book);
 		String nonExistIsbn = UUID.randomUUID().toString();
 		//when
-		Optional<Book> foundBook = bookRepository.findBookByIsbn(nonExistIsbn);
+		Optional<Book> foundBook = bookRepository.findByIsbnWithBookDetail(nonExistIsbn);
 
 		//then
 		assertThat(foundBook).isEmpty();
