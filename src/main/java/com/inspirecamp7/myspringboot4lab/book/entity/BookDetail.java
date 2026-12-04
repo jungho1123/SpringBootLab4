@@ -32,7 +32,7 @@ public class BookDetail {
 	private String language;
 
 	@Column
-	private String pageCount;
+	private Integer pageCount;
 
 	@Column
 	private String coverImageUrl;

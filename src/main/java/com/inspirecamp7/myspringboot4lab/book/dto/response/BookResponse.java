@@ -3,6 +3,7 @@ package com.inspirecamp7.myspringboot4lab.book.dto.response;
 import java.time.LocalDate;
 
 import com.inspirecamp7.myspringboot4lab.book.entity.Book;
+import com.inspirecamp7.myspringboot4lab.book.entity.BookDetail;
 
 public record BookResponse(
 	Long id,
@@ -10,16 +11,23 @@ public record BookResponse(
 	String author,
 	String isbn,
 	Integer price,
-	LocalDate publishDate
+	LocalDate publishDate,
+	BookDetailResponse bookDetail
 ) {
 	public static BookResponse fromEntity(Book book) {
+		BookDetail bookDetail = book.getBookDetail();
+		BookDetailResponse detailResponse = bookDetail != null
+			? BookDetailResponse.fromEntity(bookDetail)
+			: null;
+
 		return new BookResponse(
 			book.getId(),
 			book.getTitle(),
 			book.getAuthor(),
 			book.getIsbn(),
 			book.getPrice(),
-			book.getPublishDate()
+			book.getPublishDate(),
+			detailResponse
 		);
 	}
 }
