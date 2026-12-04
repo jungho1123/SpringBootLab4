@@ -33,14 +33,12 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResponseEntity<ApiResponse<Void>> handleValidationException(
 		MethodArgumentNotValidException e) {
-
 		ErrorCode errorCode = ErrorCode.INVALID_INPUT;
-
+		String message = e.getBindingResult()
+			.getFieldError()
+			.getDefaultMessage();
 		return ResponseEntity
 			.status(errorCode.getStatus())
-			.body(ApiResponse.error(
-				errorCode.getCode(),
-				errorCode.getMessage()
-			));
+			.body(ApiResponse.error(errorCode.getCode(), message));
 	}
 }
