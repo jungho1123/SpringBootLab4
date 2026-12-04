@@ -40,6 +40,9 @@ public class BookDetail {
 	@Column
 	private String edition;
 
+	@Column
+	private String publisher;
+
 	@OneToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "book_id", unique = true)
 	private Book book;
