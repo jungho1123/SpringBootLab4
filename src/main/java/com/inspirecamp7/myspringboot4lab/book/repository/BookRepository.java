@@ -24,8 +24,9 @@ public interface BookRepository extends JpaRepository<Book, Long> {
 	List<Book> findBooksByAuthor(@Param("author") String author);
 
 	@Query("select b from Book b LEFT join fetch b.bookDetail where b.title=:title")
-	Optional<Book> findBookByTitle(@Param("title") String title);
+	List<Book> findBookByTitle(@Param("title") String title);
 
+	// 고민 책 제목으로 검색이면
 	boolean existsByIsbn(String isbn);
 
 	//책을 ID, ISBN, 저자, 제목 등으로 검색하는 메서드를 제공합니다.

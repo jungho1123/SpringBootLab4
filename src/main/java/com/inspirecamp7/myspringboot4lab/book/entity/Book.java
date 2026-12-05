@@ -76,7 +76,7 @@ public class Book {
 	// TODO 3. 메서드를 한 번 호출한 뒤 양쪽 getter로 처음 만든 두 객체가 서로를 가리키는지 확인해 보자.
 	public void assignBookDetail(BookDetail bookDetail) {
 		this.bookDetail = bookDetail;
-		bookDetail.setBook(this);
+		bookDetail.linkBook(this);
 	}
 
 }

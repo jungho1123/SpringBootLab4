@@ -6,13 +6,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.inspirecamp7.myspringboot4lab.book.dto.request.BookCreateRequest;
+import com.inspirecamp7.myspringboot4lab.book.dto.request.BookDetailCreateRequest;
 import com.inspirecamp7.myspringboot4lab.book.dto.request.BookUpdateRequest;
 import com.inspirecamp7.myspringboot4lab.book.dto.response.BookResponse;
 import com.inspirecamp7.myspringboot4lab.book.entity.Book;
+import com.inspirecamp7.myspringboot4lab.book.entity.BookDetail;
 import com.inspirecamp7.myspringboot4lab.book.global.exception.code.ErrorCode;
 import com.inspirecamp7.myspringboot4lab.book.global.exception.custom.BusinessException;
 import com.inspirecamp7.myspringboot4lab.book.repository.BookRepository;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 //POST /api/books : 새 도서 등록
@@ -33,6 +36,8 @@ public class BookService {
 		if (bookRepository.existsByIsbn(bookCreateRequest.isbn())) {
 			throw new BusinessException(ErrorCode.ERROR_ALREADY_EXISTS_ISBN);
 		}
+		BookDetailCreateRequest detailRequest = bookCreateRequest.bookDetailCreateRequest();
+
 		Book book = Book.builder()
 			.title(bookCreateRequest.title())
 			.author(bookCreateRequest.author())
@@ -40,6 +45,18 @@ public class BookService {
 			.price(bookCreateRequest.price())
 			.publishDate(bookCreateRequest.publishDate())
 			.build();
+		if (detailRequest != null) {
+			BookDetail detail = BookDetail.builder()
+				.description(detailRequest.description())
+				.language(detailRequest.language())
+				.pageCount(detailRequest.pageCount())
+				.publisher(detailRequest.publisher())
+				.coverImageUrl(detailRequest.coverImageUrl())
+				.edition(detailRequest.edition())
+				.build();
+			book.assignBookDetail(detail);
+		}
+
 		Book savedBook = bookRepository.save(book);
 		return BookResponse.fromEntity(savedBook);
 	}
@@ -92,6 +109,13 @@ public class BookService {
 			() -> new BusinessException(ErrorCode.BOOK_NOT_FOUND_BY_ID)
 		);
 		bookRepository.deleteById(id);
+	}
+
+	public List<BookResponse> getBooksByTitle(@Valid String author) {
+		return bookRepository.findBookByTitle(author)
+			.stream()
+			.map(BookResponse::fromEntity)
+			.toList();
 	}
 	// 제목으로 책 검색 new
 	// ISBN 중복 검사 -> 헬퍼로 뺴는것도 고려

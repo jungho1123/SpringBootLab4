@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.inspirecamp7.myspringboot4lab.book.dto.request.BookCreateRequest;
@@ -22,11 +23,6 @@ import com.inspirecamp7.myspringboot4lab.book.service.BookService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
-//POST /api/books : 새 도서 등록
-// GET /api/books : 모든 도서 조회
-// GET /api/books/{id} : ID로 특정 도서 조회
-// GET /api/books/isbn/{isbn}/ : ISBN으로 도서 조회
-// PUT /api/books/{id}: 도서 정보 수정
 // DELETE /api/books/{id} : 도서 삭제
 @RestController
 @RequestMapping("/api/books")
@@ -34,6 +30,7 @@ import lombok.RequiredArgsConstructor;
 public class BookController {
 	private final BookService service;
 
+	//POST /api/books : 새 도서 등록
 	@PostMapping
 	public ResponseEntity<ApiResponse<BookResponse>> createBook(
 		@RequestBody @Valid BookCreateRequest bookCreateRequest) {
@@ -43,6 +40,7 @@ public class BookController {
 			.body(ApiResponse.success("도서가 등록되었습니다.", response));
 	}
 
+	// GET /api/books/{id} : ID로 특정 도서 조회
 	@GetMapping("/{id}")
 	public ResponseEntity<ApiResponse<BookResponse>> getBook(
 		@PathVariable Long id
@@ -52,6 +50,7 @@ public class BookController {
 		);
 	}
 
+	// GET /api/books/isbn/{isbn}/ : ISBN으로 도서 조회
 	@GetMapping("/isbn/{isbn}/")
 	public ResponseEntity<ApiResponse<BookResponse>> getBookByIsbn(
 		@PathVariable String isbn
@@ -59,11 +58,13 @@ public class BookController {
 		return ResponseEntity.ok(ApiResponse.success("도서 isbn 조회 성공", service.getBookByIsbn(isbn)));
 	}
 
+	// GET /api/books : 모든 도서 조회
 	@GetMapping
 	public ResponseEntity<ApiResponse<List<BookResponse>>> getAllBooks() {
 		return ResponseEntity.ok(ApiResponse.success("모든 도서 조회 성공", service.findAllBooks()));
 	}
 
+	// PUT /api/books/{id}: 도서 정보 수정
 	@PatchMapping("/{id}")
 	public ResponseEntity<ApiResponse<BookResponse>> updateBook(
 		@PathVariable Long id,
@@ -74,6 +75,7 @@ public class BookController {
 		);
 	}
 
+	// DELETE /api/books/{id} : 도서 삭제
 	@DeleteMapping("/{id}")
 	public ResponseEntity<ApiResponse<Void>> deleteBook(
 		@PathVariable Long id
@@ -83,4 +85,25 @@ public class BookController {
 			ApiResponse.success("도서 삭제 성공", null)
 		);
 	}
+
+	@GetMapping("/search/author/")
+	public ResponseEntity<ApiResponse<List<BookResponse>>> searchAuthor(
+		@RequestParam
+		@Valid
+		String author) {
+		return ResponseEntity.ok(ApiResponse.success("저자 이름으로 책찾기",
+			service.getBooksByAuthor(author)));
+
+	}
+
+	@GetMapping("/search/title/")
+	public ResponseEntity<ApiResponse<List<BookResponse>>> searchTitle(
+		@RequestParam
+		@Valid
+		String author) {
+		return ResponseEntity.ok(ApiResponse.success("책 이름으로 책찾기",
+			service.getBooksByTitle(author)));
+
+	}
+
 }

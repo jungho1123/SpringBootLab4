@@ -10,14 +10,13 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Entity
 @Table(name = "book_details")
 @Getter
-@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class BookDetail {
@@ -46,5 +45,20 @@ public class BookDetail {
 	@OneToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "book_id", unique = true)
 	private Book book;
+
+	@Builder
+	private BookDetail(String description, String language, Integer pageCount, String coverImageUrl, String edition,
+		String publisher) {
+		this.description = description;
+		this.language = language;
+		this.pageCount = pageCount;
+		this.publisher = publisher;
+		this.coverImageUrl = coverImageUrl;
+		this.edition = edition;
+	}
+
+	void linkBook(Book book) {
+		this.book = book;
+	}
 
 }

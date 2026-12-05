@@ -2,6 +2,8 @@ package com.inspirecamp7.myspringboot4lab.book.dto.request;
 
 import java.time.LocalDate;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PastOrPresent;
@@ -27,7 +29,10 @@ public record BookCreateRequest(
 
 	@NotNull(message = "발행일을 입력해 주세요.")
 	@PastOrPresent(message = "발행일은 미래 날짜일 수 없습니다.")
-	LocalDate publishDate
+	LocalDate publishDate,
+
+	@JsonAlias("bookDetail")
+	BookDetailCreateRequest bookDetailCreateRequest
 
 ) {
 }
