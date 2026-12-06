@@ -55,13 +55,12 @@ public class Book {
 
 	@SuppressWarnings("checkstyle:RegexpMultiline")
 	@Builder
-	public Book(String title, String author, String isbn, Integer price, LocalDate publishDate, Publisher publisher) {
+	public Book(String title, String author, String isbn, Integer price, LocalDate publishDate) {
 		this.title = title;
 		this.author = author;
 		this.isbn = isbn;
 		this.price = price;
 		this.publishDate = publishDate;
-		this.publisher = publisher;
 	}
 
 	public void update(

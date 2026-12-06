@@ -31,8 +31,8 @@ public record BookCreateRequest(
 	@PastOrPresent(message = "발행일은 미래 날짜일 수 없습니다.")
 	LocalDate publishDate,
 
-	@NotNull(message = "출판사 필수 ")
-	PublisherCreateRequest publisher,
+	@NotNull(message = "출판사 id 필수 ")
+	Long publisherId,
 
 	@JsonAlias("bookDetail")
 	BookDetailCreateRequest bookDetailCreateRequest

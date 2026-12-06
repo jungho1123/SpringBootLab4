@@ -16,7 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.inspirecamp7.myspringboot4lab.book.dto.request.BookCreateRequest;
 import com.inspirecamp7.myspringboot4lab.book.dto.request.BookUpdateRequest;
-import com.inspirecamp7.myspringboot4lab.book.dto.response.BookResponse;
+import com.inspirecamp7.myspringboot4lab.book.dto.response.book.BookResponse;
+import com.inspirecamp7.myspringboot4lab.book.dto.response.book.BookWithCountResponse;
 import com.inspirecamp7.myspringboot4lab.book.global.response.ApiResponse;
 import com.inspirecamp7.myspringboot4lab.book.service.BookService;
 
@@ -60,7 +61,7 @@ public class BookController {
 
 	// GET /api/books : 모든 도서 조회
 	@GetMapping
-	public ResponseEntity<ApiResponse<List<BookResponse>>> getAllBooks() {
+	public ResponseEntity<ApiResponse<List<BookWithCountResponse>>> getAllBooks() {
 		return ResponseEntity.ok(ApiResponse.success("모든 도서 조회 성공", service.findAllBooks()));
 	}
 

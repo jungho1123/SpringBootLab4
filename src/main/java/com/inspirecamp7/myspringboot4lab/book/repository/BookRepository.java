@@ -33,6 +33,8 @@ public interface BookRepository extends JpaRepository<Book, Long> {
 
 	/// new
 	//작가명에 특정 문자열이 포함된 도서를 대소문자 구분 없이 검색합니다.
+	@Query("select b from Book b left join fetch b.bookDetail  join fetch b.publisher where lower(b.author) like "
+		+ "lower(concat('%', :author, '%') )")
 	List<Book> findByAuthorContainingIgnoreCase(String author);
 
 	//제목에 특정 문자열이 포함된 도서를 대소문자 구분 없이 검색합니다.
@@ -52,4 +54,8 @@ public interface BookRepository extends JpaRepository<Book, Long> {
 	//countByPublisherId(Long publisherId)  특정 출판사의 도서 수를 계산합니다.
 	@Query(" SELECT COUNT(b) FROM Book b WHERE b.publisher.id = :publisherId")
 	Long countByPublisherId(@Param("publisherId") Long publisherId);
+
+	@Query("SELECT b FROM Book b left join b.bookDetail join fetch b.publisher where b.publisher.id = :publisherId")
+	List<Book> findByBooksPublisherId(@Param("publisherId") Long publisherId);
+
 }

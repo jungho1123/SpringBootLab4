@@ -5,8 +5,10 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.inspirecamp7.myspringboot4lab.book.dto.response.PublisherResponse;
-import com.inspirecamp7.myspringboot4lab.book.dto.response.PublisherSimpleResponse;
+import com.inspirecamp7.myspringboot4lab.book.dto.request.PublisherCreateRequest;
+import com.inspirecamp7.myspringboot4lab.book.dto.response.book.BookResponse;
+import com.inspirecamp7.myspringboot4lab.book.dto.response.publisher.PublisherResponse;
+import com.inspirecamp7.myspringboot4lab.book.dto.response.publisher.PublisherSummaryResponse;
 import com.inspirecamp7.myspringboot4lab.book.entity.Publisher;
 import com.inspirecamp7.myspringboot4lab.book.global.exception.code.ErrorCode;
 import com.inspirecamp7.myspringboot4lab.book.global.exception.custom.BusinessException;
@@ -22,20 +24,56 @@ public class PublisherService {
 	private final PublisherRepository publisherRepository;
 	private final BookRepository bookRepository;
 
-	//모든 출판사를 조회하며, 각 출판사의 도서 수를 포함합니다.
-	public List<PublisherSimpleResponse> findAllPublishers() {
-		return publisherRepository.findAll().stream()
-			.map(publisher -> PublisherSimpleResponse.fromEntity(
-				publisher, bookRepository.countByPublisherId(publisher.getId())))
-			.toList();
-	}
-
 	//ID로 특정 출판사를 조회하며, 해당 출판사의 모든 도서 정보를 포함합니다.
 	public PublisherResponse getPublisherById(Long id) {
 		Publisher publisher = publisherRepository.findByIdWithBooks(id)
 			.orElseThrow(() -> new BusinessException(ErrorCode.PUBLISHER_NOT_FOUND_BY_ID));
 		Long bookCount = bookRepository.countByPublisherId(publisher.getId());
 		return PublisherResponse.fromEntity(publisher, bookCount);
+	}
+
+	public PublisherResponse getPublisherByName(String name) {
+		Publisher publisher = publisherRepository.findByName(name)
+			.orElseThrow(() -> new BusinessException(ErrorCode.PUBLISHER_NOT_FOUND_BY_NAME));
+		return PublisherResponse.fromEntity(
+			publisher,
+			bookRepository.countByPublisherId(publisher.getId())
+		);
+
+	}
+
+	@Transactional
+	public PublisherResponse createPublisher(PublisherCreateRequest request) {
+		if (publisherRepository.existsByName(request.name())) {
+			throw new BusinessException(ErrorCode.PUBLISHER_DUPLICATE_NAME);
+		}
+		Publisher publisher = Publisher.builder()
+			.name(request.name())
+			.establishedDate(request.establishedDate())
+			.address(request.address())
+			.build();
+		publisherRepository.save(publisher);
+		return PublisherResponse.fromEntity(publisher, bookRepository.countByPublisherId(publisher.getId()));
+	}
+
+	//모든 출판사를 조회하며, 각 출판사의 도서 수를 포함합니다.
+	public List<PublisherSummaryResponse> findAllPublishers() {
+		return publisherRepository.findAll()
+			.stream()
+			.map(publisher -> PublisherSummaryResponse.fromEntity(publisher,
+				bookRepository.countByPublisherId(publisher.getId())))
+			.toList();
+
+	}
+
+	public List<BookResponse> findBooksByPublisherId(Long publisherId) {
+		if (!publisherRepository.existsById(publisherId)) {
+			throw new BusinessException(ErrorCode.PUBLISHER_NOT_FOUND_BY_ID);
+		}
+		return bookRepository.findByBooksPublisherId(publisherId)
+			.stream()
+			.map(BookResponse::fromEntity)
+			.toList();
 	}
 
 	//이름으로 특정 출판사를 조회합니다.

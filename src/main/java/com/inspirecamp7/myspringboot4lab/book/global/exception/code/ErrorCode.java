@@ -45,6 +45,16 @@ public enum ErrorCode {
 		HttpStatus.INTERNAL_SERVER_ERROR,
 		"INTERNAL_SERVER_ERROR",
 		"알 수 없는 오류가 발생했습니다."
+	),
+	PUBLISHER_DUPLICATE_NAME(
+		HttpStatus.CONFLICT,
+		"PUBLISHER_DUPLICATE_NAME",
+		"이미 존재 하는 출판사 이름입니다."
+	),
+	PUBLISHER_NOT_FOUND_BY_NAME(
+		HttpStatus.NOT_FOUND,
+		"PUBLISHER_NOT_FOUND_BY_NAME",
+		"해당 이름에 맞는 출판사를 찾지 못했습니다."
 	);
 
 	private final HttpStatus status;

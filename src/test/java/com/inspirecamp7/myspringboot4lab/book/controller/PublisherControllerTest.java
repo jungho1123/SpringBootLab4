@@ -1,8 +1,7 @@
 package com.inspirecamp7.myspringboot4lab.book.controller;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import java.time.LocalDate;
 
@@ -41,10 +40,10 @@ class PublisherControllerTest {
 			entityManager.persist(Book.builder()
 				.title("테스트 도서 " + number)
 				.author("테스트 저자")
-				.isbn("publisher-test-" + number)
+				.isbn("publisherId-test-" + number)
 				.price(10000)
 				.publishDate(LocalDate.of(2025, 1, 1))
-				.publisher(publisher)
+
 				.build());
 		}
 		entityManager.flush();

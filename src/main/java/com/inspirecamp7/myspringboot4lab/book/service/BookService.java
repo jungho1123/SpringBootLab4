@@ -8,12 +8,15 @@ import org.springframework.transaction.annotation.Transactional;
 import com.inspirecamp7.myspringboot4lab.book.dto.request.BookCreateRequest;
 import com.inspirecamp7.myspringboot4lab.book.dto.request.BookDetailCreateRequest;
 import com.inspirecamp7.myspringboot4lab.book.dto.request.BookUpdateRequest;
-import com.inspirecamp7.myspringboot4lab.book.dto.response.BookResponse;
+import com.inspirecamp7.myspringboot4lab.book.dto.response.book.BookResponse;
+import com.inspirecamp7.myspringboot4lab.book.dto.response.book.BookWithCountResponse;
 import com.inspirecamp7.myspringboot4lab.book.entity.Book;
 import com.inspirecamp7.myspringboot4lab.book.entity.BookDetail;
+import com.inspirecamp7.myspringboot4lab.book.entity.Publisher;
 import com.inspirecamp7.myspringboot4lab.book.global.exception.code.ErrorCode;
 import com.inspirecamp7.myspringboot4lab.book.global.exception.custom.BusinessException;
 import com.inspirecamp7.myspringboot4lab.book.repository.BookRepository;
+import com.inspirecamp7.myspringboot4lab.book.repository.PublisherRepository;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +33,7 @@ import lombok.RequiredArgsConstructor;
 public class BookService {
 
 	private final BookRepository bookRepository;
+	private final PublisherRepository publisherRepository;
 
 	//TODO :새로운 도서를 생성합니다. 출판사 존재 여부와 ISBN 중복을 검증합니다
 	@Transactional
@@ -37,6 +41,9 @@ public class BookService {
 		if (bookRepository.existsByIsbn(bookCreateRequest.isbn())) {
 			throw new BusinessException(ErrorCode.ERROR_ALREADY_EXISTS_ISBN);
 		}
+		Publisher publisher = publisherRepository.findById(bookCreateRequest.publisherId())
+			.orElseThrow(() -> new BusinessException(ErrorCode.PUBLISHER_NOT_FOUND_BY_ID));
+
 		BookDetailCreateRequest detailRequest = bookCreateRequest.bookDetailCreateRequest();
 
 		Book book = Book.builder()
@@ -57,16 +64,23 @@ public class BookService {
 				.build();
 			book.assignBookDetail(detail);
 		}
+		book.connectPublisher(publisher);
 
 		Book savedBook = bookRepository.save(book);
+
 		return BookResponse.fromEntity(savedBook);
 	}
 
 	// TODO : 모든 도서를 조회하며, 각 도서의 출판사 정보에 도서 수를 포함합니다.
-	public List<BookResponse> findAllBooks() {
+	public List<BookWithCountResponse> findAllBooks() {
 		return bookRepository.findAll()
 			.stream()
-			.map(BookResponse::fromEntity)
+			.map(book -> BookWithCountResponse.fromEntity(
+				book,
+				bookRepository.countByPublisherId(
+					book.getPublisher().getId()
+				)
+			))
 			.toList();
 	}
 
@@ -90,12 +104,11 @@ public class BookService {
 	}
 
 	public List<BookResponse> getBooksByAuthor(String author) {
-		return bookRepository.findBooksByAuthor(author)
+		return bookRepository.findByAuthorContainingIgnoreCase(author)
 			.stream()
 			.map(BookResponse::fromEntity)
 			.toList();
 	}
-	// TODO : getBooksByPublisherId(Long publisherId)  특정 출판사의 모든 도서를 조회합니다.
 
 	// TODO : 기존 도서 정보를 수정합니다. 출판사와 ISBN 유효성을 검증합니다.
 	@Transactional
