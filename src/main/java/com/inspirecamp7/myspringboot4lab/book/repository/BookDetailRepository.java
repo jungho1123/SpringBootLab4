@@ -6,9 +6,11 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
 import com.inspirecamp7.myspringboot4lab.book.entity.BookDetail;
 
+@Repository
 public interface BookDetailRepository extends JpaRepository<BookDetail, Long> {
 	//findByBookId로 특정 책의 상세 정보를 조회합니다.
 	Optional<BookDetail> findByBookId(Long bookId);

@@ -31,6 +31,7 @@ public class BookService {
 
 	private final BookRepository bookRepository;
 
+	//TODO :새로운 도서를 생성합니다. 출판사 존재 여부와 ISBN 중복을 검증합니다
 	@Transactional
 	public BookResponse createBook(BookCreateRequest bookCreateRequest) {
 		if (bookRepository.existsByIsbn(bookCreateRequest.isbn())) {
@@ -61,6 +62,7 @@ public class BookService {
 		return BookResponse.fromEntity(savedBook);
 	}
 
+	// TODO : 모든 도서를 조회하며, 각 도서의 출판사 정보에 도서 수를 포함합니다.
 	public List<BookResponse> findAllBooks() {
 		return bookRepository.findAll()
 			.stream()
@@ -68,6 +70,7 @@ public class BookService {
 			.toList();
 	}
 
+	// TODO : ID로 특정 도서를 조회하며, 모든 관련 정보(출판사, 상세정보)를 포함합니다.
 	public BookResponse getBookById(Long id) {
 		// Optional<Book> book = bookRepository.findById(id);
 		// return book.map(BookResponse::fromEntity)
@@ -92,7 +95,9 @@ public class BookService {
 			.map(BookResponse::fromEntity)
 			.toList();
 	}
+	// TODO : getBooksByPublisherId(Long publisherId)  특정 출판사의 모든 도서를 조회합니다.
 
+	// TODO : 기존 도서 정보를 수정합니다. 출판사와 ISBN 유효성을 검증합니다.
 	@Transactional
 	public BookResponse updateBook(Long id, BookUpdateRequest request) {
 		Book book = bookRepository.findById(id)
@@ -117,6 +122,5 @@ public class BookService {
 			.map(BookResponse::fromEntity)
 			.toList();
 	}
-	// 제목으로 책 검색 new
-	// ISBN 중복 검사 -> 헬퍼로 뺴는것도 고려
+
 }

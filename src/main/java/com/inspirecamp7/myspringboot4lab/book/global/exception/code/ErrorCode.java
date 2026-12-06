@@ -31,6 +31,11 @@ public enum ErrorCode {
 		"BOOK_NOT_FOUND_BY_ISBN",
 		"해당 ISBN에 맞는 도서를 찾지 못했습니다."
 	),
+	PUBLISHER_NOT_FOUND_BY_ID(
+		HttpStatus.NOT_FOUND,
+		"PUBLISHER_NOT_FOUND_BY_ID",
+		"해당 ID에 맞는 출판사를 찾지 못했습니다."
+	),
 	ERROR_ALREADY_EXISTS_ISBN(
 		HttpStatus.CONFLICT,
 		"ERROR_ALREADY_EXISTS_ISBN",

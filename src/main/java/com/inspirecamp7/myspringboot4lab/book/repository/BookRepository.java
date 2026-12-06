@@ -6,9 +6,11 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
 import com.inspirecamp7.myspringboot4lab.book.entity.Book;
 
+@Repository
 public interface BookRepository extends JpaRepository<Book, Long> {
 	Optional<Book> findById(Long id);
 
@@ -29,7 +31,25 @@ public interface BookRepository extends JpaRepository<Book, Long> {
 	// 고민 책 제목으로 검색이면
 	boolean existsByIsbn(String isbn);
 
-	//책을 ID, ISBN, 저자, 제목 등으로 검색하는 메서드를 제공합니다.
-	// findByIdWithBookDetail과 findByIsbnWithBookDetail 메서드로 Book과 BookDetail을 함께 로드합니다.
-	// 중복 ISBN 확인을 위한 existsByIsbn 메서드를 제공합니다.
+	/// new
+	//작가명에 특정 문자열이 포함된 도서를 대소문자 구분 없이 검색합니다.
+	List<Book> findByAuthorContainingIgnoreCase(String author);
+
+	//제목에 특정 문자열이 포함된 도서를 대소문자 구분 없이 검색합니다.
+	List<Book> findByTitleContainingIgnoreCase(String title);
+	//ID로 도서를 조회하면서 BookDetail을 즉시 로딩합니다. (Fetch Join) 위에 이미 있음
+
+	//ID로 도서를 조회하면서 BookDetail과 Publisher를 모두 즉시 로딩합니다.
+	@Query("select b from Book b left join  fetch b.bookDetail join fetch b.publisher where b.id=:id")
+	Optional<Book> findByIdWithAllDetails(@Param("id") Long id);
+
+	//ISBN으로 도서를 조회하면서 BookDetail을 즉시 로딩합니다. 이미 위에 있음
+
+	//findByPublisherId(Long publisherId)  특정 출판사의 모든 도서를 조회합니다.
+	@Query("SELECT b FROM Book b join fetch b.publisher where b.publisher.id = :publisherId")
+	List<Book> findByPublisherId(@Param("publisherId") Long publisherId);
+
+	//countByPublisherId(Long publisherId)  특정 출판사의 도서 수를 계산합니다.
+	@Query(" SELECT COUNT(b) FROM Book b WHERE b.publisher.id = :publisherId")
+	Long countByPublisherId(@Param("publisherId") Long publisherId);
 }

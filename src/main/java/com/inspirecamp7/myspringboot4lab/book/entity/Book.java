@@ -10,6 +10,8 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.PastOrPresent;
@@ -47,14 +49,19 @@ public class Book {
 		mappedBy = "book", cascade = CascadeType.ALL)
 	private BookDetail bookDetail;
 
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "publisher_id", nullable = false)
+	private Publisher publisher;
+
 	@SuppressWarnings("checkstyle:RegexpMultiline")
 	@Builder
-	public Book(String title, String author, String isbn, Integer price, LocalDate publishDate) {
+	public Book(String title, String author, String isbn, Integer price, LocalDate publishDate, Publisher publisher) {
 		this.title = title;
 		this.author = author;
 		this.isbn = isbn;
 		this.price = price;
 		this.publishDate = publishDate;
+		this.publisher = publisher;
 	}
 
 	public void update(
@@ -77,6 +84,20 @@ public class Book {
 	public void assignBookDetail(BookDetail bookDetail) {
 		this.bookDetail = bookDetail;
 		bookDetail.linkBook(this);
+	}
+
+	public void connectPublisher(Publisher publisher) {
+		Objects.requireNonNull(publisher);
+		if (this.publisher == publisher) {
+			return;
+		}
+		if (this.publisher != null) {
+			this.publisher.removeBook(this);
+		}
+		//새로운 출판사 연결
+		this.publisher = publisher;
+
+		publisher.addBook(this);
 	}
 
 }

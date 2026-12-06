@@ -2,14 +2,18 @@ package com.inspirecamp7.myspringboot4lab.book.dto.response;
 
 import java.time.LocalDate;
 
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import com.inspirecamp7.myspringboot4lab.book.entity.Book;
 import com.inspirecamp7.myspringboot4lab.book.entity.BookDetail;
 
 public record BookResponse(
-	Long id,
-	String title,
-	String author,
-	String isbn,
+	// Long id,
+	// String title,
+	// String author,
+	// String isbn,
+	// Integer price,
+	// LocalDate publishDate,
+	@JsonUnwrapped BookSimpleResponse bookSimpleResponse,
 	Integer price,
 	LocalDate publishDate,
 	BookDetailResponse bookDetail
@@ -21,13 +25,11 @@ public record BookResponse(
 			: null;
 
 		return new BookResponse(
-			book.getId(),
-			book.getTitle(),
-			book.getAuthor(),
-			book.getIsbn(),
+			BookSimpleResponse.fromEntity(book),
 			book.getPrice(),
 			book.getPublishDate(),
 			detailResponse
 		);
 	}
+
 }
