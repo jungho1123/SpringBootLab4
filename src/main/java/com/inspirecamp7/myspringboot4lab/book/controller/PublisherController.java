@@ -2,6 +2,7 @@ package com.inspirecamp7.myspringboot4lab.book.controller;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -61,9 +62,9 @@ public class PublisherController {
 	public ResponseEntity<ApiResponse<PublisherResponse>> createPublisher(
 		@RequestBody @Valid
 		PublisherCreateRequest request) {
-		return ResponseEntity.ok(
-			ApiResponse.success("새 출판사 생성 성공", publisherService.createPublisher(request))
-		);
+		return ResponseEntity.status(HttpStatus.CREATED)
+			.body(ApiResponse.success("새 출판사 생성 성공", publisherService.createPublisher(request))
+			);
 	}
 
 }

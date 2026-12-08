@@ -55,6 +55,11 @@ public enum ErrorCode {
 		HttpStatus.NOT_FOUND,
 		"PUBLISHER_NOT_FOUND_BY_NAME",
 		"해당 이름에 맞는 출판사를 찾지 못했습니다."
+	),
+	PUBLISHER_NOT_MISS_MATCH(
+		HttpStatus.BAD_REQUEST,
+		"PUBLISHER_NOT_MISS_MATCH",
+		"변경을 원하는 ID , NAME에 해당하는 퍼블러셔가 일치 하지 않는다. ."
 	);
 
 	private final HttpStatus status;

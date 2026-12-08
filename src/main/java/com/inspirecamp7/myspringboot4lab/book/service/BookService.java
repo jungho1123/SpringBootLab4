@@ -1,6 +1,7 @@
 package com.inspirecamp7.myspringboot4lab.book.service;
 
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -8,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.inspirecamp7.myspringboot4lab.book.dto.request.BookCreateRequest;
 import com.inspirecamp7.myspringboot4lab.book.dto.request.BookDetailCreateRequest;
 import com.inspirecamp7.myspringboot4lab.book.dto.request.BookDetailPatchRequest;
+import com.inspirecamp7.myspringboot4lab.book.dto.request.BookPutRequest;
 import com.inspirecamp7.myspringboot4lab.book.dto.request.BookUpdateRequest;
 import com.inspirecamp7.myspringboot4lab.book.dto.response.book.BookResponse;
 import com.inspirecamp7.myspringboot4lab.book.dto.response.book.BookWithCountResponse;
@@ -196,4 +198,115 @@ public class BookService {
 		return BookResponse.fromEntity(book);
 	}
 
+	public BookResponse updateBookPut(Long id, BookPutRequest request) {
+		//생각 해야하는거 id 검사 id로 디테일 불러와서 널 체크 디테일 널이였으면 빌드로 생성 디테일에 퍼블리셔 들어오면 연결
+		Book book = findBookOrThrow(id);
+
+		validateIsbn(id, request.isbn());
+
+		Publisher publisher = findPublisherOrThrow(request.publisherID());
+
+		validatePublisherMismatch(publisher != null ? publisher : book.getPublisher(), request.detailRequest());
+
+		book.update(
+			request.title(),
+			request.author(),
+			request.isbn(),
+			request.price(),
+			request.publishDate()
+		);
+		if (publisher != null) {
+			book.connectPublisher(publisher);
+		}
+
+		updateBookDetailHelper(book, request.detailRequest());
+
+		return BookResponse.fromEntity(book);
+	}
+
+	////////Helper
+
+	// 책 가져와 없으면 예외 뱉어
+	private Book findBookOrThrow(Long id) {
+		return bookRepository.findById(id)
+			.orElseThrow(() ->
+				new BusinessException(ErrorCode.BOOK_NOT_FOUND_BY_ID));
+	}
+
+	// 내가 넘긴 isbn 빼고 중복 체크해와 중복이면 예외 던져
+	private void validateIsbn(Long id, String isbn) {
+		if (isbn == null) {
+			return;
+		}
+
+		if (bookRepository.existsByIsbnAndIdNot(isbn, id)) {
+			throw new BusinessException(
+				ErrorCode.ERROR_ALREADY_EXISTS_ISBN);
+		}
+	}
+
+	// 출판사 조회해 없으면 예외 던져
+	private Publisher findPublisherOrThrow(Long publisherId) {
+		if (publisherId == null) {
+			return null;
+		}
+
+		return publisherRepository.findById(publisherId)
+			.orElseThrow(() ->
+				new BusinessException(ErrorCode.PUBLISHER_NOT_FOUND_BY_ID));
+	}
+
+	// 출판사 정보 일치 검사 틀리면 예외 던져
+	private void validatePublisherMismatch(
+		Publisher publisher,
+		BookDetailPatchRequest detailRequest
+	) {
+		if (publisher == null || detailRequest == null) {
+			return;
+		}
+
+		String publisherName = detailRequest.publisher();
+
+		if (publisherName == null) {
+			return;
+		}
+
+		if (!Objects.equals(publisher.getName(), publisherName)) {
+			throw new BusinessException(
+				ErrorCode.PUBLISHER_NOT_MISS_MATCH);
+		}
+	}
+
+	private void updateBookDetailHelper(Book book, BookDetailPatchRequest request) {
+		if (request == null) {
+			return;
+		}
+
+		BookDetail bookDetail = book.getBookDetail();
+
+		if (bookDetail == null) {
+			book.assignBookDetail(createBookDetail(request));
+			return;
+		}
+
+		bookDetail.update(
+			request.description(),
+			request.language(),
+			request.pageCount(),
+			request.publisher(),
+			request.coverImageUrl(),
+			request.edition()
+		);
+	}
+
+	private BookDetail createBookDetail(BookDetailPatchRequest request) {
+		return BookDetail.builder()
+			.description(request.description())
+			.language(request.language())
+			.pageCount(request.pageCount())
+			.publisher(request.publisher())
+			.coverImageUrl(request.coverImageUrl())
+			.edition(request.edition())
+			.build();
+	}
 }

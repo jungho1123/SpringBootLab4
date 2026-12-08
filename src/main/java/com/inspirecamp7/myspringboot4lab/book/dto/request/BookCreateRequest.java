@@ -21,6 +21,7 @@ public record BookCreateRequest(
 	String author,
 
 	@NotBlank(message = "ISBN을 입력해 주세요.")
+	@Size(min = 10, max = 13, message = "10~13자리만 가능")
 	String isbn,
 
 	@NotNull(message = "가격을 입력해 주세요.")

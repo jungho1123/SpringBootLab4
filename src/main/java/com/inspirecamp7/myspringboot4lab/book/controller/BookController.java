@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.inspirecamp7.myspringboot4lab.book.dto.request.BookCreateRequest;
 import com.inspirecamp7.myspringboot4lab.book.dto.request.BookDetailPatchRequest;
+import com.inspirecamp7.myspringboot4lab.book.dto.request.BookPutRequest;
 import com.inspirecamp7.myspringboot4lab.book.dto.request.BookUpdateRequest;
 import com.inspirecamp7.myspringboot4lab.book.dto.response.book.BookResponse;
 import com.inspirecamp7.myspringboot4lab.book.dto.response.book.BookWithCountResponse;
@@ -91,9 +93,7 @@ public class BookController {
 		@PathVariable Long id
 	) {
 		service.deleteBook(id);
-		return ResponseEntity.ok(
-			ApiResponse.success("도서 삭제 성공", null)
-		);
+		return ResponseEntity.status(204).body(ApiResponse.success("도서 삭제 성공", null));
 	}
 
 	@GetMapping("/search/author/")
@@ -110,10 +110,19 @@ public class BookController {
 	public ResponseEntity<ApiResponse<List<BookResponse>>> searchTitle(
 		@RequestParam
 		@Valid
-		String author) {
+		String title) {
 		return ResponseEntity.ok(ApiResponse.success("책 이름으로 책찾기",
-			service.getBooksByTitle(author)));
+			service.getBooksByTitle(title)));
 
+	}
+
+	@PutMapping("/{id}")
+	public ResponseEntity<ApiResponse<BookResponse>> updateBook(
+		@Valid
+		@PathVariable Long id,
+		@RequestBody
+		BookPutRequest request) {
+		return ResponseEntity.ok(ApiResponse.success("PUT 으로 업데이트 성공", service.updateBookPut(id, request)));
 	}
 
 }

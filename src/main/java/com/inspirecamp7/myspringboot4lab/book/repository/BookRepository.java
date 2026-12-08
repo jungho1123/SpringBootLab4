@@ -61,4 +61,6 @@ public interface BookRepository extends JpaRepository<Book, Long> {
 	List<Book> findByBooksPublisherId(@Param("publisherId") Long publisherId);
 
 	List<Book> id(Long id);
+
+	boolean existsByIsbnAndIdNot(String isbn, Long id);
 }
