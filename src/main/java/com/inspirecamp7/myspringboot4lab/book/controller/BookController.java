@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.inspirecamp7.myspringboot4lab.book.dto.request.BookCreateRequest;
+import com.inspirecamp7.myspringboot4lab.book.dto.request.BookDetailPatchRequest;
 import com.inspirecamp7.myspringboot4lab.book.dto.request.BookUpdateRequest;
 import com.inspirecamp7.myspringboot4lab.book.dto.response.book.BookResponse;
 import com.inspirecamp7.myspringboot4lab.book.dto.response.book.BookWithCountResponse;
@@ -65,7 +66,7 @@ public class BookController {
 		return ResponseEntity.ok(ApiResponse.success("모든 도서 조회 성공", service.findAllBooks()));
 	}
 
-	// PUT /api/books/{id}: 도서 정보 수정
+	// 패치 /api/books/{id}: Book의 일부 필드만 수정
 	@PatchMapping("/{id}")
 	public ResponseEntity<ApiResponse<BookResponse>> updateBook(
 		@PathVariable Long id,
@@ -74,6 +75,14 @@ public class BookController {
 		return ResponseEntity.ok(
 			ApiResponse.success("도서 수정 성공", service.updateBook(id, request))
 		);
+	}
+
+	@PatchMapping("/{id}/detail")
+	public ResponseEntity<ApiResponse<BookResponse>> updateBookDetail(
+		@PathVariable Long id,
+		@RequestBody BookDetailPatchRequest request) {
+		return ResponseEntity.ok(
+			ApiResponse.success("도서 디테일 수정", service.updateBookDetail(id, request)));
 	}
 
 	// DELETE /api/books/{id} : 도서 삭제

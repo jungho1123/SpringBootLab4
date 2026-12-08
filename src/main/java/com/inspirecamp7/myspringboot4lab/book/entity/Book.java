@@ -66,11 +66,13 @@ public class Book {
 	public void update(
 		String title,
 		String author,
+		String isbn,
 		Integer price,
 		LocalDate publishDate
 	) {
 		this.title = Objects.requireNonNullElse(title, this.title);
 		this.author = Objects.requireNonNullElse(author, this.author);
+		this.isbn = Objects.requireNonNullElse(isbn, this.isbn);
 		this.price = Objects.requireNonNullElse(price, this.price);
 		this.publishDate = Objects.requireNonNullElse(
 			publishDate, this.publishDate

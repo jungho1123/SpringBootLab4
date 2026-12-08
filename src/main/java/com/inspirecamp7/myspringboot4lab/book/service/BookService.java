@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.inspirecamp7.myspringboot4lab.book.dto.request.BookCreateRequest;
 import com.inspirecamp7.myspringboot4lab.book.dto.request.BookDetailCreateRequest;
+import com.inspirecamp7.myspringboot4lab.book.dto.request.BookDetailPatchRequest;
 import com.inspirecamp7.myspringboot4lab.book.dto.request.BookUpdateRequest;
 import com.inspirecamp7.myspringboot4lab.book.dto.response.book.BookResponse;
 import com.inspirecamp7.myspringboot4lab.book.dto.response.book.BookWithCountResponse;
@@ -15,6 +16,7 @@ import com.inspirecamp7.myspringboot4lab.book.entity.BookDetail;
 import com.inspirecamp7.myspringboot4lab.book.entity.Publisher;
 import com.inspirecamp7.myspringboot4lab.book.global.exception.code.ErrorCode;
 import com.inspirecamp7.myspringboot4lab.book.global.exception.custom.BusinessException;
+import com.inspirecamp7.myspringboot4lab.book.repository.BookDetailRepository;
 import com.inspirecamp7.myspringboot4lab.book.repository.BookRepository;
 import com.inspirecamp7.myspringboot4lab.book.repository.PublisherRepository;
 
@@ -34,6 +36,7 @@ public class BookService {
 
 	private final BookRepository bookRepository;
 	private final PublisherRepository publisherRepository;
+	private final BookDetailRepository bookDetailRepository;
 
 	//TODO :새로운 도서를 생성합니다. 출판사 존재 여부와 ISBN 중복을 검증합니다
 	@Transactional
@@ -115,8 +118,18 @@ public class BookService {
 	public BookResponse updateBook(Long id, BookUpdateRequest request) {
 		Book book = bookRepository.findById(id)
 			.orElseThrow(() -> new BusinessException(ErrorCode.BOOK_NOT_FOUND_BY_ID));
+		if (request.isbn() != null
+			&& !book.getIsbn().equals(request.isbn())
+			&& bookRepository.existsByIsbn(request.isbn())) {
+
+			throw new BusinessException(
+				ErrorCode.ERROR_ALREADY_EXISTS_ISBN
+			);
+		}
+
 		// 바꿀수 있는게 그 뭐냐 Update(수정) - 저자(author) 와 가격(price) , 제목(title), 출판일자(publishDate) 수정합니다.
-		book.update(request.title(), request.author(), request.price(), request.publishDate());
+		book.update(request.title(), request.author(), request.isbn(), request.price(), request.publishDate());
+
 		return BookResponse.fromEntity(book);
 
 	}
@@ -129,11 +142,58 @@ public class BookService {
 		bookRepository.deleteById(id);
 	}
 
+	// findByTitleContainingIgnoreCase() 이거로 바꿔야함
 	public List<BookResponse> getBooksByTitle(@Valid String author) {
-		return bookRepository.findBookByTitle(author)
+		return bookRepository.findByTitleContainingIgnoreCase(author)
 			.stream()
 			.map(BookResponse::fromEntity)
 			.toList();
+	}
+
+	@Transactional
+	public BookResponse updateBookDetail(
+		Long id, BookDetailPatchRequest request
+	) {
+		Book book = bookRepository.findById(id)
+			.orElseThrow(() -> new BusinessException(
+				ErrorCode.BOOK_NOT_FOUND_BY_ID
+			));
+
+		// 1. 출판사 검증 및 연관관계 변경
+		if (request.publisher() != null) {
+			Publisher publisher = publisherRepository
+				.findByName(request.publisher())
+				.orElseThrow(() -> new BusinessException(
+					ErrorCode.PUBLISHER_NOT_FOUND_BY_NAME
+				));
+
+			book.connectPublisher(publisher);
+		}
+
+		// 2. 기존 상세정보 조회 또는 신규 생성
+		BookDetail bookDetail = bookDetailRepository.findByBookId(id)
+			.orElseGet(() -> {
+				BookDetail newDetail = BookDetail.builder().build();
+				book.assignBookDetail(newDetail);
+				return newDetail;
+			});
+
+		// 3. 상세정보 부분 수정
+		bookDetail.update(
+			request.description(),
+			request.language(),
+			request.pageCount(),
+			request.publisher(),
+			request.coverImageUrl(),
+			request.edition()
+		);
+
+		// 4. 신규 상세정보 저장
+		if (bookDetail.getId() == null) {
+			bookDetailRepository.save(bookDetail);
+		}
+
+		return BookResponse.fromEntity(book);
 	}
 
 }

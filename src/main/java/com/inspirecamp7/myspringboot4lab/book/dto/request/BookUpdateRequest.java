@@ -22,6 +22,7 @@ public record BookUpdateRequest(
 		message = "저자는 공백으로만 구성할 수 없습니다."
 	)
 	String author,
+	String isbn,
 
 	@PositiveOrZero(message = "가격은 0 이상이어야 합니다.")
 	Integer price,

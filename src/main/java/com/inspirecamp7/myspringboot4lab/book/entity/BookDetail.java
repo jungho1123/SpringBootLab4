@@ -47,7 +47,7 @@ public class BookDetail {
 	private Book book;
 
 	@Builder
-	private BookDetail(String description, String language, Integer pageCount, String coverImageUrl, String edition,
+	public BookDetail(String description, String language, Integer pageCount, String coverImageUrl, String edition,
 		String publisher) {
 		this.description = description;
 		this.language = language;
@@ -55,6 +55,28 @@ public class BookDetail {
 		this.publisher = publisher;
 		this.coverImageUrl = coverImageUrl;
 		this.edition = edition;
+	}
+
+	public void update(
+		String description,
+		String language,
+		Integer pageCount,
+		String publisher,
+		String coverImageUrl,
+		String edition
+	) {
+		if (description != null)
+			this.description = description;
+		if (language != null)
+			this.language = language;
+		if (pageCount != null)
+			this.pageCount = pageCount;
+		if (publisher != null)
+			this.publisher = publisher;
+		if (coverImageUrl != null)
+			this.coverImageUrl = coverImageUrl;
+		if (edition != null)
+			this.edition = edition;
 	}
 
 	void linkBook(Book book) {

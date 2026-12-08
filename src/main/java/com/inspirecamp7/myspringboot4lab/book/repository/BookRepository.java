@@ -38,6 +38,8 @@ public interface BookRepository extends JpaRepository<Book, Long> {
 	List<Book> findByAuthorContainingIgnoreCase(String author);
 
 	//제목에 특정 문자열이 포함된 도서를 대소문자 구분 없이 검색합니다.
+	@Query("select b from Book b left join fetch b.bookDetail  join fetch b.publisher where lower(b.title) like "
+		+ "lower(concat('%', :title, '%') )")
 	List<Book> findByTitleContainingIgnoreCase(String title);
 	//ID로 도서를 조회하면서 BookDetail을 즉시 로딩합니다. (Fetch Join) 위에 이미 있음
 
@@ -58,4 +60,5 @@ public interface BookRepository extends JpaRepository<Book, Long> {
 	@Query("SELECT b FROM Book b left join b.bookDetail join fetch b.publisher where b.publisher.id = :publisherId")
 	List<Book> findByBooksPublisherId(@Param("publisherId") Long publisherId);
 
+	List<Book> id(Long id);
 }
