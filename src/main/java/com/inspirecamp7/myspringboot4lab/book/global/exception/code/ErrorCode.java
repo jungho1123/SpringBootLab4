@@ -60,6 +60,12 @@ public enum ErrorCode {
 		HttpStatus.BAD_REQUEST,
 		"PUBLISHER_NOT_MISS_MATCH",
 		"변경을 원하는 ID , NAME에 해당하는 퍼블러셔가 일치 하지 않는다. ."
+	),
+
+	PUBLISHER_CAN_NOT_DELETE(
+		HttpStatus.CONFLICT,
+		"PUBLISHER_CAN_NOT_DELETE",
+		"해당 출판사로 등록된 책이 있습니다."
 	);
 
 	private final HttpStatus status;

@@ -30,8 +30,8 @@ public record BookPutRequest(
 	@PastOrPresent(message = "발행일은 미래 날짜일 수 없습니다.")
 	LocalDate publishDate,
 
-	Long publisherID,
+	Long publisherId,
 
-	BookDetailPatchRequest detailRequest
+	BookDetailPatchRequest bookDetail
 ) {
 }

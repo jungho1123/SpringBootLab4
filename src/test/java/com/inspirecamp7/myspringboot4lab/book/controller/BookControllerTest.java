@@ -74,9 +74,60 @@ class BookControllerTest {
 		publisherId = publisher.getId();
 	}
 
+	private Book persistBook(Long publisherId, String title, String author, String isbn, BookDetail detail) {
+		Book book = book(entityManager.find(Publisher.class, publisherId), title, author, isbn);
+		if (detail != null) {
+			book.assignBookDetail(detail);
+		}
+		entityManager.persist(book);
+		entityManager.flush();
+		entityManager.clear();
+		return book;
+	}
+
+	private ObjectNode bookJson(Long publisherId) {
+		return JsonNodeFactory.instance.objectNode()
+			.put("title", "새 도서")
+			.put("author", "새 저자")
+			.put("isbn", "9780132350884")
+			.put("price", 10000)
+			.put("publishDate", "2020-01-01")
+			.put("publisherId", publisherId);
+	}
+
+	private ResultActions createBook(ObjectNode body) throws Exception {
+		return mockMvc.perform(post("/api/books").contentType(MediaType.APPLICATION_JSON).content(body.toString()));
+	}
+
 	@Nested
 	@DisplayName("도서 등록 API와 요청 유효성 검증")
 	class Create {
+
+		static Stream<Arguments> invalidBookFields() {
+			JsonNodeFactory json = JsonNodeFactory.instance;
+			return Stream.of(
+				Arguments.of("title", json.stringNode("")),
+				Arguments.of("author", json.stringNode("")),
+				Arguments.of("isbn", json.stringNode("invalid-isbn")),
+				Arguments.of("price", json.numberNode(-100)),
+				Arguments.of("price", json.numberNode(-1)),
+				Arguments.of("publishDate", json.stringNode(LocalDate.now().plusDays(1).toString())),
+				Arguments.of("publisherId", json.nullNode())
+			);
+		}
+
+		static Stream<Arguments> validBookBoundaryValues() {
+			JsonNodeFactory json = JsonNodeFactory.instance;
+			LocalDate today = LocalDate.now();
+			return Stream.of(
+				Arguments.of("price", json.numberNode(0)),
+				Arguments.of("price", json.numberNode(1)),
+				Arguments.of("publishDate", json.stringNode(today.minusDays(1).toString())),
+				Arguments.of("publishDate", json.stringNode(today.toString())),
+				Arguments.of("isbn", json.stringNode("0134685997")),
+				Arguments.of("isbn", json.stringNode("9780134685991"))
+			);
+		}
 
 		@Test
 		@DisplayName("상세정보를 포함해 도서를 등록하면 201을 반환하고 지정한 출판사와 상세정보가 DB에 연결된다")
@@ -240,32 +291,6 @@ class BookControllerTest {
 				.andExpect(jsonPath("$.data.bookCount").value(3))
 				.andExpect(jsonPath("$.data.books[*].isbn").value(containsInAnyOrder(isbns.toArray(String[]::new))));
 		}
-
-		static Stream<Arguments> invalidBookFields() {
-			JsonNodeFactory json = JsonNodeFactory.instance;
-			return Stream.of(
-				Arguments.of("title", json.stringNode("")),
-				Arguments.of("author", json.stringNode("")),
-				Arguments.of("isbn", json.stringNode("invalid-isbn")),
-				Arguments.of("price", json.numberNode(-100)),
-				Arguments.of("price", json.numberNode(-1)),
-				Arguments.of("publishDate", json.stringNode(LocalDate.now().plusDays(1).toString())),
-				Arguments.of("publisherId", json.nullNode())
-			);
-		}
-
-		static Stream<Arguments> validBookBoundaryValues() {
-			JsonNodeFactory json = JsonNodeFactory.instance;
-			LocalDate today = LocalDate.now();
-			return Stream.of(
-				Arguments.of("price", json.numberNode(0)),
-				Arguments.of("price", json.numberNode(1)),
-				Arguments.of("publishDate", json.stringNode(today.minusDays(1).toString())),
-				Arguments.of("publishDate", json.stringNode(today.toString())),
-				Arguments.of("isbn", json.stringNode("0134685997")),
-				Arguments.of("isbn", json.stringNode("9780134685991"))
-			);
-		}
 	}
 
 	@Nested
@@ -301,7 +326,7 @@ class BookControllerTest {
 			persistBook(publisherId, "Code Complete", "Steve McConnell", "9780735619678", null);
 
 			// when
-			ResultActions response = mockMvc.perform(get("/api/books/search/author").param("author", "Joshua"));
+			ResultActions response = mockMvc.perform(get("/api/books/search/author/").param("author", "Joshua"));
 
 			// then
 			response.andExpect(status().isOk())
@@ -316,7 +341,7 @@ class BookControllerTest {
 			persistBook(publisherId, "Effective Java", "Joshua Bloch", "9780134685991", null);
 
 			// when
-			ResultActions response = mockMvc.perform(get("/api/books/search/title").param("title", "Complete"));
+			ResultActions response = mockMvc.perform(get("/api/books/search/title/").param("title", "Complete"));
 
 			// then
 			response.andExpect(status().isOk())
@@ -560,30 +585,5 @@ class BookControllerTest {
 			assertThat(bookRepository.findByPublisherId(publisherId)).extracting(Book::getId)
 				.containsExactlyInAnyOrder(firstRemaining.getId(), secondRemaining.getId());
 		}
-	}
-
-	private Book persistBook(Long publisherId, String title, String author, String isbn, BookDetail detail) {
-		Book book = book(entityManager.find(Publisher.class, publisherId), title, author, isbn);
-		if (detail != null) {
-			book.assignBookDetail(detail);
-		}
-		entityManager.persist(book);
-		entityManager.flush();
-		entityManager.clear();
-		return book;
-	}
-
-	private ObjectNode bookJson(Long publisherId) {
-		return JsonNodeFactory.instance.objectNode()
-			.put("title", "새 도서")
-			.put("author", "새 저자")
-			.put("isbn", "9780132350884")
-			.put("price", 10000)
-			.put("publishDate", "2020-01-01")
-			.put("publisherId", publisherId);
-	}
-
-	private ResultActions createBook(ObjectNode body) throws Exception {
-		return mockMvc.perform(post("/api/books").contentType(MediaType.APPLICATION_JSON).content(body.toString()));
 	}
 }

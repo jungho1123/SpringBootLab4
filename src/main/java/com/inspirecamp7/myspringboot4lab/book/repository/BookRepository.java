@@ -8,7 +8,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.inspirecamp7.myspringboot4lab.book.dto.response.book.BookSimpleResponse;
 import com.inspirecamp7.myspringboot4lab.book.entity.Book;
+import com.inspirecamp7.myspringboot4lab.book.projection.PublisherBookCount;
 
 @Repository
 public interface BookRepository extends JpaRepository<Book, Long> {
@@ -49,18 +51,31 @@ public interface BookRepository extends JpaRepository<Book, Long> {
 
 	//ISBN으로 도서를 조회하면서 BookDetail을 즉시 로딩합니다. 이미 위에 있음
 
-	//findByPublisherId(Long publisherId)  특정 출판사의 모든 도서를 조회합니다.
-	@Query("SELECT b FROM Book b join fetch b.publisher where b.publisher.id = :publisherId")
+	@Query("select b from Book b join fetch b.publisher left join fetch b.bookDetail")
+	List<Book> findAllWithDetails();
+
+	@Query("""
+		select b from Book b join fetch b.publisher left join fetch b.bookDetail
+		where b.publisher.id = :publisherId
+		""")
 	List<Book> findByPublisherId(@Param("publisherId") Long publisherId);
+
+	@Query("""
+		select b.id, b.title, b.author, b.isbn from Book b
+		where b.publisher.id = :publisherId
+		""")
+	List<BookSimpleResponse> findSummariesByPublisherId(@Param("publisherId") Long publisherId);
+
+	@Query("""
+		select b.publisher.id as publisherId, count(b) as bookCount
+		from Book b group by b.publisher.id
+		""")
+	List<PublisherBookCount> countBooksByPublisher();
 
 	//countByPublisherId(Long publisherId)  특정 출판사의 도서 수를 계산합니다.
 	@Query(" SELECT COUNT(b) FROM Book b WHERE b.publisher.id = :publisherId")
 	Long countByPublisherId(@Param("publisherId") Long publisherId);
 
-	@Query("SELECT b FROM Book b left join b.bookDetail join fetch b.publisher where b.publisher.id = :publisherId")
-	List<Book> findByBooksPublisherId(@Param("publisherId") Long publisherId);
-
-	List<Book> id(Long id);
-
 	boolean existsByIsbnAndIdNot(String isbn, Long id);
+
 }

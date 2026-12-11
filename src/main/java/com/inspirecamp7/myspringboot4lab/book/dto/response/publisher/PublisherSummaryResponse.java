@@ -11,11 +11,7 @@ public record PublisherSummaryResponse(
 	String address,
 	long bookCount
 ) {
-	public static PublisherSummaryResponse fromEntity(
-		Publisher publisher,
-		long bookCount
-	) {
-
+	public static PublisherSummaryResponse fromEntity(Publisher publisher, long bookCount) {
 		return new PublisherSummaryResponse(
 			publisher.getId(),
 			publisher.getName(),

@@ -1,7 +1,9 @@
 package com.inspirecamp7.myspringboot4lab.book.service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +20,7 @@ import com.inspirecamp7.myspringboot4lab.book.entity.BookDetail;
 import com.inspirecamp7.myspringboot4lab.book.entity.Publisher;
 import com.inspirecamp7.myspringboot4lab.book.global.exception.code.ErrorCode;
 import com.inspirecamp7.myspringboot4lab.book.global.exception.custom.BusinessException;
+import com.inspirecamp7.myspringboot4lab.book.projection.PublisherBookCount;
 import com.inspirecamp7.myspringboot4lab.book.repository.BookDetailRepository;
 import com.inspirecamp7.myspringboot4lab.book.repository.BookRepository;
 import com.inspirecamp7.myspringboot4lab.book.repository.PublisherRepository;
@@ -76,15 +79,18 @@ public class BookService {
 		return BookResponse.fromEntity(savedBook);
 	}
 
-	// TODO : 모든 도서를 조회하며, 각 도서의 출판사 정보에 도서 수를 포함합니다.
 	public List<BookWithCountResponse> findAllBooks() {
-		return bookRepository.findAll()
-			.stream()
+		List<Book> books = bookRepository.findAllWithDetails();
+		if (books.isEmpty()) {
+			return List.of();
+		}
+
+		Map<Long, Long> bookCounts = bookRepository.countBooksByPublisher().stream()
+			.collect(Collectors.toMap(PublisherBookCount::getPublisherId, PublisherBookCount::getBookCount));
+		return books.stream()
 			.map(book -> BookWithCountResponse.fromEntity(
 				book,
-				bookRepository.countByPublisherId(
-					book.getPublisher().getId()
-				)
+				bookCounts.getOrDefault(book.getPublisher().getId(), 0L)
 			))
 			.toList();
 	}
@@ -141,6 +147,9 @@ public class BookService {
 		Book book = bookRepository.findById(id).orElseThrow(
 			() -> new BusinessException(ErrorCode.BOOK_NOT_FOUND_BY_ID)
 		);
+		Publisher publisher = book.getPublisher();
+		publisher.removeBook(book);
+
 		bookRepository.deleteById(id);
 	}
 
@@ -198,15 +207,16 @@ public class BookService {
 		return BookResponse.fromEntity(book);
 	}
 
+	@Transactional
 	public BookResponse updateBookPut(Long id, BookPutRequest request) {
 		//생각 해야하는거 id 검사 id로 디테일 불러와서 널 체크 디테일 널이였으면 빌드로 생성 디테일에 퍼블리셔 들어오면 연결
 		Book book = findBookOrThrow(id);
 
 		validateIsbn(id, request.isbn());
 
-		Publisher publisher = findPublisherOrThrow(request.publisherID());
+		Publisher publisher = findPublisherOrThrow(request.publisherId());
 
-		validatePublisherMismatch(publisher != null ? publisher : book.getPublisher(), request.detailRequest());
+		validatePublisherMismatch(publisher != null ? publisher : book.getPublisher(), request.bookDetail());
 
 		book.update(
 			request.title(),
@@ -219,7 +229,7 @@ public class BookService {
 			book.connectPublisher(publisher);
 		}
 
-		updateBookDetailHelper(book, request.detailRequest());
+		updateBookDetailHelper(book, request.bookDetail());
 
 		return BookResponse.fromEntity(book);
 	}

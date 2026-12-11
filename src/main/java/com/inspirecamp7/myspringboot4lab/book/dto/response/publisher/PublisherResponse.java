@@ -10,15 +10,11 @@ public record PublisherResponse(
 	@JsonUnwrapped PublisherSimpleResponse simpleResponse,
 	Long bookCount, List<BookSimpleResponse> books
 ) {
-	public static PublisherResponse fromEntity(Publisher publisher, Long bookCount) {
-		List<BookSimpleResponse> books = publisher.getBooks().stream()
-			.map(BookSimpleResponse::fromEntity)
-			.toList();
-
+	public static PublisherResponse fromEntity(Publisher publisher, List<BookSimpleResponse> books) {
 		return new PublisherResponse(
 			PublisherSimpleResponse.fromEntity(publisher),
-			bookCount,
-			books
+			(long)books.size(),
+			List.copyOf(books)
 		);
 	}
 }

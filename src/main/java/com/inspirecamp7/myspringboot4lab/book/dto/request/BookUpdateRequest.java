@@ -22,6 +22,9 @@ public record BookUpdateRequest(
 		message = "저자는 공백으로만 구성할 수 없습니다."
 	)
 	String author,
+
+	@Pattern(regexp = "^(?=(?:\\D*\\d){10}(?:(?:\\D*\\d){3})?$)[\\d-]+$",
+		message = "ISBN must be valid (10 or 13 digits, with or without hyphens)")
 	String isbn,
 
 	@PositiveOrZero(message = "가격은 0 이상이어야 합니다.")

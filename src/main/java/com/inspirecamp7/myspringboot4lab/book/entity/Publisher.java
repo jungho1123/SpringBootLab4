@@ -61,7 +61,7 @@ public class Publisher {
 		this.books.add(book);
 	}
 
-	void removeBook(Book book) {
+	public void removeBook(Book book) {
 		this.books.remove(book);
 	}
 

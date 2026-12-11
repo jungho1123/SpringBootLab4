@@ -55,9 +55,9 @@ public class BookController {
 	}
 
 	// GET /api/books/isbn/{isbn}/ : ISBN으로 도서 조회
-	@GetMapping("/isbn/{isbn}/")
+	@GetMapping("/isbn/{isbn}")
 	public ResponseEntity<ApiResponse<BookResponse>> getBookByIsbn(
-		@PathVariable String isbn
+		@Valid @PathVariable String isbn
 	) {
 		return ResponseEntity.ok(ApiResponse.success("도서 isbn 조회 성공", service.getBookByIsbn(isbn)));
 	}
@@ -89,11 +89,11 @@ public class BookController {
 
 	// DELETE /api/books/{id} : 도서 삭제
 	@DeleteMapping("/{id}")
-	public ResponseEntity<ApiResponse<Void>> deleteBook(
+	public ResponseEntity<Void> deleteBook(
 		@PathVariable Long id
 	) {
 		service.deleteBook(id);
-		return ResponseEntity.status(204).body(ApiResponse.success("도서 삭제 성공", null));
+		return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
 	}
 
 	@GetMapping("/search/author/")

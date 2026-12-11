@@ -29,9 +29,7 @@ public record BookWithCountResponse(
 			book.getIsbn(),
 			book.getPrice(),
 			book.getPublishDate(),
-			PublisherSummaryResponse.fromEntity(
-				book.getPublisher(), bookCount
-			),
+			PublisherSummaryResponse.fromEntity(book.getPublisher(), bookCount),
 			BookDetailResponse.fromEntity(book.getBookDetail())
 		);
 	}

@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PastOrPresent;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
@@ -20,8 +21,9 @@ public record BookCreateRequest(
 	@Size(max = 50, message = "저자는 50자 이하여야 합니다.")
 	String author,
 
-	@NotBlank(message = "ISBN을 입력해 주세요.")
-	@Size(min = 10, max = 13, message = "10~13자리만 가능")
+	@NotBlank(message = "ISBN is required")
+	@Pattern(regexp = "^(?=(?:\\D*\\d){10}(?:(?:\\D*\\d){3})?$)[\\d-]+$",
+		message = "ISBN must be valid (10 or 13 digits, with or without hyphens)")
 	String isbn,
 
 	@NotNull(message = "가격을 입력해 주세요.")
