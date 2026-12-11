@@ -40,4 +40,5 @@ public interface PublisherRepository extends JpaRepository<Publisher, Long> {
 		""")
 	List<PublisherSummaryResponse> findAllSummaries();
 
+	boolean existsByNameAndIdNot(String name, Long id);
 }

@@ -87,6 +87,7 @@ public class Book {
 		bookDetail.linkBook(this);
 	}
 
+
 	public void connectPublisher(Publisher publisher) {
 		Objects.requireNonNull(publisher);
 		if (this.publisher == publisher) {

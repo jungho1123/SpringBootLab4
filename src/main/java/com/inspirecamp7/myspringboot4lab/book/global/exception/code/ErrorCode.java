@@ -66,7 +66,7 @@ public enum ErrorCode {
 		HttpStatus.CONFLICT,
 		"PUBLISHER_CAN_NOT_DELETE",
 		"해당 출판사로 등록된 책이 있습니다."
-	);
+	), ERROR_ALREADY_EXISTS_NAME(HttpStatus.CONFLICT, " ERROR_ALREADY_EXISTS_NAME", "이미 존재하는 출판사 이름 입니다.");
 
 	private final HttpStatus status;
 	private final String code;

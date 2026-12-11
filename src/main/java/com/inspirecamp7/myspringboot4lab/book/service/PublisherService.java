@@ -13,6 +13,7 @@ import com.inspirecamp7.myspringboot4lab.book.dto.response.publisher.PublisherSu
 import com.inspirecamp7.myspringboot4lab.book.entity.Publisher;
 import com.inspirecamp7.myspringboot4lab.book.global.exception.code.ErrorCode;
 import com.inspirecamp7.myspringboot4lab.book.global.exception.custom.BusinessException;
+import com.inspirecamp7.myspringboot4lab.book.repository.BookDetailRepository;
 import com.inspirecamp7.myspringboot4lab.book.repository.BookRepository;
 import com.inspirecamp7.myspringboot4lab.book.repository.PublisherRepository;
 
@@ -25,6 +26,7 @@ import lombok.RequiredArgsConstructor;
 public class PublisherService {
 	private final PublisherRepository publisherRepository;
 	private final BookRepository bookRepository;
+	private final BookDetailRepository bookDetailRepository;
 
 	//ID로 특정 출판사를 조회하며, 해당 출판사의 모든 도서 정보를 포함합니다.
 	public PublisherResponse getPublisherById(Long id) {
@@ -83,11 +85,31 @@ public class PublisherService {
 		return PublisherResponse.fromEntity(publisher, bookRepository.findSummariesByPublisherId(publisher.getId()));
 	}
 
+	@Transactional
 	public PublisherResponse updatePublisher(Long id, PublisherUpdateRequest request) {
 		Publisher publisher = publisherRepository.findById(id)
 			.orElseThrow(() -> new BusinessException(ErrorCode.PUBLISHER_NOT_FOUND_BY_ID));
+		// 잠시만 출판사 이름 바꾸면 기존에 있는 책들 디테일에 있는 name도 업데이트 해줘야하네
 
-		return null;
+		if (request.name() != null) {
+			validateName(id, request.name());
+			bookDetailRepository.findByPublisher(publisher.getName())
+				.forEach(bookDetail -> bookDetail.updatePublisher(request.name()));
+		}
+
+		publisher.update(request.name(), request.establishedDate(), request.address());
+		return toPublisherResponse(publisher);
+	}
+
+	private void validateName(Long id, String name) {
+		if (name == null) {
+			return;
+		}
+
+		if (publisherRepository.existsByNameAndIdNot(name, id)) {
+			throw new BusinessException(
+				ErrorCode.PUBLISHER_DUPLICATE_NAME);
+		}
 	}
 
 	//이름으로 특정 출판사를 조회합니다.

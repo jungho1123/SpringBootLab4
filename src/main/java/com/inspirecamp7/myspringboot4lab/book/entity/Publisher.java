@@ -53,6 +53,18 @@ public class Publisher {
 
 	}
 
+	public void update(String name, LocalDate establishedDate, String address) {
+		if (name != null) {
+			this.name = name;
+		}
+		if (establishedDate != null) {
+			this.establishedDate = establishedDate;
+		}
+		if (address != null) {
+			this.address = address;
+		}
+	}
+
 	public List<Book> getBooks() {
 		return Collections.unmodifiableList(books);
 	}

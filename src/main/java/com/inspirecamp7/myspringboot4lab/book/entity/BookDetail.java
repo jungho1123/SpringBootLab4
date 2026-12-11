@@ -79,6 +79,12 @@ public class BookDetail {
 			this.edition = edition;
 	}
 
+	public void updatePublisher(String publisher) {
+		if (publisher != null) {
+			this.publisher = publisher;
+		}
+	}
+
 	void linkBook(Book book) {
 		this.book = book;
 	}
